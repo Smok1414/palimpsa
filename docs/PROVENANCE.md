@@ -251,6 +251,73 @@ fixed windows per domain in the matched local evaluation. It uses a different va
 | data | data.ngram | 13 |  | `results/data_stats.json#validation_dedup_settings/ngram` |
 | data | data.overlap | 50% |  | `results/data_stats.json#validation_dedup_settings/overlap_frac` |
 
+## 2026-12-04 results update
+
+The files under `results/2026-12-04/` are aggregate extracts prepared for this snapshot. Each JSON records the
+SHA-256 of the working-copy readback it was derived from. The raw readbacks, checkpoints and evaluation harnesses are
+not published. A value is therefore traceable to a named source file and hash, but it is not reproducible from this
+repository alone. This is the same status as the 2026-11-27 user-measured benchmark table.
+
+| README section | key | value | calculation | source |
+|---|---|---|---|---|
+| GQA-7 | gqa7.params.base | 21,730,944 |  | `results/2026-12-04/gqa7_v16.json#protocol/base/parameters` |
+| GQA-7 | gqa7.params.gqa7 | 21,756,416 |  | `results/2026-12-04/gqa7_v16.json#protocol/gqa7/parameters` |
+| GQA-7 | gqa7.steps | 13,276 |  | `results/2026-12-04/gqa7_v16.json#protocol/steps_per_arm` |
+| GQA-7 | gqa7.targets | 435,027,968 | steps × 32,768 tokens per step | `results/2026-12-04/gqa7_v16.json#protocol/targets_per_arm` |
+| GQA-7 | gqa7.full.base | 2.78254 |  | `results/2026-12-04/gqa7_v16.json#full_validation/base/macro` |
+| GQA-7 | gqa7.full.gqa7 | 2.77517 |  | `results/2026-12-04/gqa7_v16.json#full_validation/gqa7/macro` |
+| GQA-7 | gqa7.full.delta | −0.00738 | GQA-7 − Base | `results/2026-12-04/gqa7_v16.json#full_validation/macro_delta` |
+| GQA-7 | gqa7.speed.base | 36,904 |  | `results/2026-12-04/gqa7_v16.json#training/base/median_tok_s` |
+| GQA-7 | gqa7.speed.gqa7 | 32,280 |  | `results/2026-12-04/gqa7_v16.json#training/gqa7/median_tok_s` |
+| GQA-7 | gqa7.speed.ratio | 0.8747 | GQA-7 tok/s / Base tok/s | `results/2026-12-04/gqa7_v16.json#training/speed_ratio_gqa7_over_base` |
+| GQA-7 | gqa7.arc.delta | +1.42 pp | normalized accuracy difference | `results/2026-12-04/gqa7_v16.json#heldout/scores/arc_easy/norm_delta_pp` |
+| GQA-7 | gqa7.arc.p | 0.0741 | exact McNemar, normalized | `results/2026-12-04/gqa7_v16.json#heldout/paired_mcnemar_normalized/arc_easy/p_exact_two_sided` |
+| GQA-7 | gqa7.sciq.delta | −0.94 pp | normalized accuracy difference | `results/2026-12-04/gqa7_v16.json#heldout/scores/sciq/norm_delta_pp` |
+| GQA-7 | gqa7.sciq.p | 0.5154 | exact McNemar, normalized | `results/2026-12-04/gqa7_v16.json#heldout/paired_mcnemar_normalized/sciq/p_exact_two_sided` |
+| Long-context gates | gates.checkpoint | B_d435, step 6,638 |  | `results/2026-12-04/long_context_gates.json#checkpoint/step`<br>`results/2026-12-04/long_context_gates.json#checkpoint/sha256` |
+| Long-context gates | gates.g01.binding.pairs | 6/128 |  | `results/2026-12-04/long_context_gates.json#gate01/calibration/binding/near/candidate/pair` |
+| Long-context gates | gates.g01.code.pairs | 50/128 |  | `results/2026-12-04/long_context_gates.json#gate01/calibration/code/near/candidate/pair` |
+| Long-context gates | gates.g01.code.free | 7/128 |  | `results/2026-12-04/long_context_gates.json#gate01/calibration/code/near/free_strict/pair` |
+| Long-context gates | gates.g01.code.l1.short | 43/43 |  | `results/2026-12-04/long_context_gates.json#gate01/calibration/code/levels/1/short_near/candidate/pairs` |
+| Long-context gates | gates.g01.code.l1.near | 39/43 |  | `results/2026-12-04/long_context_gates.json#gate01/calibration/code/levels/1/near/candidate/both`<br>`results/2026-12-04/long_context_gates.json#gate01/calibration/code/levels/1/near/candidate/pairs` |
+| Long-context gates | gates.g02.2k.pairs | 32/256 |  | `results/2026-12-04/long_context_gates.json#gate02/endpoint/2k/candidate/pair` |
+| Long-context gates | gates.g03.python | 29/256 |  | `results/2026-12-04/long_context_gates.json#gate03/endpoint/2k/python/candidate/both`<br>`results/2026-12-04/long_context_gates.json#gate03/endpoint/2k/python/candidate/pairs` |
+| Long-context gates | gates.g03.phrase | 33/256 |  | `results/2026-12-04/long_context_gates.json#gate03/endpoint/2k/natural/candidate/both`<br>`results/2026-12-04/long_context_gates.json#gate03/endpoint/2k/natural/candidate/pairs` |
+| Long-context gates | gates.g03.arrow | 17/256 |  | `results/2026-12-04/long_context_gates.json#gate03/endpoint/2k/kv/candidate/both`<br>`results/2026-12-04/long_context_gates.json#gate03/endpoint/2k/kv/candidate/pairs` |
+| H1 | h1.16k.h1 | 3.51927 |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/h1/nll` |
+| H1 | h1.16k.local | 3.50875 |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/local/nll` |
+| H1 | h1.16k.dense | 3.98742 |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/dense/nll` |
+| H1 | h1.16k.recall | 1.98% |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/h1/remote_cohort_recall` |
+| H1 | h1.16k.oracle_recall | 24.03% |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/oracle/remote_cohort_recall` |
+| H1 | h1.16k.prefill | 4,556 |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/h1/prefill_tok_s` |
+| H1 | h1.16k.dense_prefill | 49,929 |  | `results/2026-12-04/h1_frozen_screen.json#by_length/16384/dense/prefill_tok_s` |
+| Ordered Windows | ow.macro.base | 2.782 |  | `results/2026-12-04/ordered_windows_v17.json#user_reported/macro_nll/base` |
+| Ordered Windows | ow.macro.signed | 2.848 |  | `results/2026-12-04/ordered_windows_v17.json#user_reported/macro_nll/ow_signed` |
+| Ordered Windows | ow.macro.symmetric | 2.861 |  | `results/2026-12-04/ordered_windows_v17.json#user_reported/macro_nll/ow_symmetric` |
+| Ordered Windows | ow.speedup | 17.5% | owner-reported | `results/2026-12-04/ordered_windows_v17.json#user_reported/signed_generation_speedup_percent` |
+| SFT v1.2 | sft.python.base | 0/64 |  | `results/2026-12-04/sft_v12.json#generation/rows/original_restricted_python/2` |
+| SFT v1.2 | sft.python.syma | 0/64 |  | `results/2026-12-04/sft_v12.json#generation/rows/original_restricted_python/5` |
+| SFT v1.2 | sft.python.v1.base | 48/64 |  | `results/2026-12-04/sft_v12.json#generation/rows/original_restricted_python/1` |
+| SFT v1.2 | sft.python.v1.syma | 45/64 |  | `results/2026-12-04/sft_v12.json#generation/rows/original_restricted_python/4` |
+| SFT v1.2 | sft.fresh.gsm8k | 0/64 | both v1.2 arms | `results/2026-12-04/sft_v12.json#generation/rows/fresh_gsm8k/2`<br>`results/2026-12-04/sft_v12.json#generation/rows/fresh_gsm8k/5` |
+| SFT v1.2 | sft.nll.base | +0.1554 | ordinary language macro NLL increase | `results/2026-12-04/sft_v12.json#diagnostics/language_macro_nll_increase/base` |
+| SFT v1.2 | sft.nll.syma | +0.1777 | ordinary language macro NLL increase | `results/2026-12-04/sft_v12.json#diagnostics/language_macro_nll_increase/syma` |
+| SFT v1.2 | sft.memorization.base | 109/128 | repeated-exposure diagnostic | `results/2026-12-04/sft_v12.json#diagnostics/memorization_160_updates/base_exact` |
+| SFT v1.2 | sft.memorization.syma | 115/128 | repeated-exposure diagnostic | `results/2026-12-04/sft_v12.json#diagnostics/memorization_160_updates/syma_exact` |
+| 30M preparation | scale.params.nonembed | 31,862,592 |  | `results/2026-12-04/scale30m_prep.json#geometry/non_embedding_parameters` |
+| 30M preparation | scale.params.total | 50,294,592 |  | `results/2026-12-04/scale30m_prep.json#geometry/total_parameters` |
+| 30M preparation | scale.targets | 1,599,995,904 |  | `results/2026-12-04/scale30m_prep.json#planned_budget/targets` |
+| 30M preparation | scale.coverage.distinct | 1,171,559,244 | CPU replay at the 1.6B endpoint | `results/2026-12-04/scale30m_prep.json#coverage_seed1/milestones/48828/unique_target_positions` |
+| 30M preparation | scale.coverage.repeated | 428,436,660 | CPU replay at the 1.6B endpoint | `results/2026-12-04/scale30m_prep.json#coverage_seed1/milestones/48828/repeated_target_exposures` |
+| 30M preparation | scale.coverage.web | 45.39% |  | `results/2026-12-04/scale30m_prep.json#coverage_seed1/domain_coverage/web` |
+
+The GQA-7 full validation uses 6,686,720 target tokens: 2,134 web, 2,386 code and 2,010 math windows of 1,024
+tokens. The held-out sample uses split seed 20261130 and float32 scoring. The long-context gates use one frozen
+checkpoint; the gate thresholds are recorded in
+`results/2026-12-04/long_context_gates.json#thresholds`. The H1 rows are frozen-checkpoint measurements, not a
+trained H1 model. The SFT v1.2 generation counts come from a user-provided console transcription; the raw strings
+and per-item scores were not available. The 30M rows are a plan and a replay, not training results.
+
 ## Configuration facts stated in the README text
 
 These are settings and constants, not measurements. They are read from the code or the files named here.
@@ -274,3 +341,9 @@ These are settings and constants, not measurements. They are read from the code 
 | Python 3.14.3, torch 2.11.0, numpy 2.4.3, pytest 9.0.3 | the machine used for the checks of this snapshot |
 | G1 ran with torch 2.11.0+cu128 | first line of `results/g1_synthetic.log` |
 | Kaggle image with Python 3.13 | Kaggle version logs of the S2 sessions (not part of this repository) |
+| GQA-7 geometry: 7 layers, d_ff 832, 6 query heads, 2 KV heads | `results/2026-12-04/gqa7_v16.json` (`protocol`) |
+| GQA-7 batch contract: 32,768 tokens, 13,276 steps, seed 1 | `results/2026-12-04/gqa7_v16.json` (`protocol`) |
+| Long-context gates: B_d435 step 6,638, 2K contexts, local FP32 | `results/2026-12-04/long_context_gates.json` (`checkpoint`, `thresholds`) |
+| H1 screen: block 4, lengths 1,024–16,384, 12 validation documents | `results/2026-12-04/h1_frozen_screen.json` (`setup`) |
+| SFT v1.2: 4,000 examples, 250 updates, 121,341 targets, 512-token cap | `results/2026-12-04/sft_v12.json` (`design`) |
+| 30M geometry: 576 × 9, d_ff 1,536, 9 query / 3 KV heads | `results/2026-12-04/scale30m_prep.json` (`geometry`) |

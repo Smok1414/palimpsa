@@ -1,0 +1,1340 @@
+{
+  "experiment": "Long-context retrieval gates on frozen 10M Base",
+  "snapshot": "2026-12-04",
+  "status": "all gates negative; frozen checkpoint trained at 1,024 tokens; local inference only",
+  "checkpoint": {
+    "name": "B_d435",
+    "step": 6638,
+    "sha256": "1995d626a7027e296d6bc85409507c34c5e516690a0560566f044731abc333f5"
+  },
+  "thresholds": {
+    "individual_accuracy": 0.7,
+    "exact_pair_accuracy": 0.5,
+    "pair_advantage_over_deletion_pp": 20.0,
+    "note": "Predefined near-qualification thresholds from the Gate 0/0.1 protocols."
+  },
+  "gate0": {
+    "design": "development/calibration split; 64 pairs per family per condition; endpoint sealed",
+    "cal2": {
+      "cal2_binding": {
+        "short_near": {
+          "n_pairs": 64,
+          "both_right": 19,
+          "individual": 0.515625,
+          "pair": 0.296875,
+          "pair_ci95": [
+            0.203125,
+            0.390625
+          ],
+          "format_error": 0.625,
+          "greedy_accuracy": 0.265625,
+          "choice_accuracy": 0.515625
+        },
+        "long_near": {
+          "n_pairs": 64,
+          "both_right": 21,
+          "individual": 0.5625,
+          "pair": 0.328125,
+          "pair_ci95": [
+            0.234375,
+            0.421875
+          ],
+          "format_error": 0.9609375,
+          "greedy_accuracy": 0.0234375,
+          "choice_accuracy": 0.5625
+        },
+        "far": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.2734375,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 1.0,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2734375
+        },
+        "deleted": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.2734375,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 1.0,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2734375
+        },
+        "wrong": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.265625,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 1.0,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.265625
+        },
+        "query_key": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.2265625,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 1.0,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2265625
+        },
+        "oracle": {
+          "n_pairs": 64,
+          "both_right": 32,
+          "individual": 0.625,
+          "pair": 0.5,
+          "pair_ci95": [
+            0.5,
+            0.5
+          ],
+          "format_error": 0.8984375,
+          "greedy_accuracy": 0.1015625,
+          "choice_accuracy": 0.625
+        }
+      },
+      "cal2_code": {
+        "short_near": {
+          "n_pairs": 64,
+          "both_right": 5,
+          "individual": 0.234375,
+          "pair": 0.078125,
+          "pair_ci95": [
+            0.015625,
+            0.140625
+          ],
+          "format_error": 0.0,
+          "greedy_accuracy": 0.234375,
+          "choice_accuracy": 0.5078125
+        },
+        "long_near": {
+          "n_pairs": 64,
+          "both_right": 5,
+          "individual": 0.1640625,
+          "pair": 0.078125,
+          "pair_ci95": [
+            0.015625,
+            0.140625
+          ],
+          "format_error": 0.6953125,
+          "greedy_accuracy": 0.1640625,
+          "choice_accuracy": 0.953125
+        },
+        "far": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.0,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 0.96875,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2421875
+        },
+        "deleted": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.0,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 0.96875,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2421875
+        },
+        "wrong": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.0,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 0.96875,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2421875
+        },
+        "query_key": {
+          "n_pairs": 64,
+          "both_right": 0,
+          "individual": 0.0,
+          "pair": 0.0,
+          "pair_ci95": [
+            0.0,
+            0.0
+          ],
+          "format_error": 0.96875,
+          "greedy_accuracy": 0.0,
+          "choice_accuracy": 0.2578125
+        },
+        "oracle": {
+          "n_pairs": 64,
+          "both_right": 13,
+          "individual": 0.4140625,
+          "pair": 0.203125,
+          "pair_ci95": [
+            0.109375,
+            0.296875
+          ],
+          "format_error": 0.0,
+          "greedy_accuracy": 0.4140625,
+          "choice_accuracy": 1.0
+        }
+      }
+    }
+  },
+  "gate01": {
+    "design": "fresh calibration; 128 pairs per family; 2K near and far; Code levels",
+    "calibration": {
+      "binding": {
+        "short_near": {
+          "candidate": {
+            "right": 78,
+            "worlds": 256,
+            "individual": 0.3046875,
+            "both": 7,
+            "pairs": 128,
+            "pair": 0.0546875
+          },
+          "free_strict": {
+            "right": 0,
+            "worlds": 256,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 78,
+            "worlds": 256,
+            "individual": 0.3046875,
+            "both": 7,
+            "pairs": 128,
+            "pair": 0.0546875
+          },
+          "prior_adjusted": {
+            "right": 246,
+            "worlds": 256,
+            "individual": 0.9609375,
+            "both": 118,
+            "pairs": 128,
+            "pair": 0.921875
+          }
+        },
+        "near": {
+          "candidate": {
+            "right": 74,
+            "worlds": 256,
+            "individual": 0.2890625,
+            "both": 6,
+            "pairs": 128,
+            "pair": 0.046875
+          },
+          "free_strict": {
+            "right": 0,
+            "worlds": 256,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 74,
+            "worlds": 256,
+            "individual": 0.2890625,
+            "both": 6,
+            "pairs": 128,
+            "pair": 0.046875
+          },
+          "prior_adjusted": {
+            "right": 225,
+            "worlds": 256,
+            "individual": 0.87890625,
+            "both": 99,
+            "pairs": 128,
+            "pair": 0.7734375
+          }
+        },
+        "far": {
+          "candidate": {
+            "right": 64,
+            "worlds": 256,
+            "individual": 0.25,
+            "both": 1,
+            "pairs": 128,
+            "pair": 0.0078125
+          },
+          "free_strict": {
+            "right": 0,
+            "worlds": 256,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 64,
+            "worlds": 256,
+            "individual": 0.25,
+            "both": 1,
+            "pairs": 128,
+            "pair": 0.0078125
+          },
+          "prior_adjusted": {
+            "right": 134,
+            "worlds": 256,
+            "individual": 0.5234375,
+            "both": 33,
+            "pairs": 128,
+            "pair": 0.2578125
+          }
+        },
+        "deleted": {
+          "candidate": {
+            "right": 64,
+            "worlds": 256,
+            "individual": 0.25,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "free_strict": {
+            "right": 0,
+            "worlds": 256,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 64,
+            "worlds": 256,
+            "individual": 0.25,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "prior_adjusted": {
+            "right": 66,
+            "worlds": 256,
+            "individual": 0.2578125,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          }
+        },
+        "levels": {
+          "1": {
+            "short_near": {
+              "candidate": {
+                "right": 17,
+                "worlds": 44,
+                "individual": 0.38636363636363635,
+                "both": 3,
+                "pairs": 22,
+                "pair": 0.13636363636363635
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 44,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 22,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 17,
+                "worlds": 44,
+                "individual": 0.38636363636363635,
+                "both": 3,
+                "pairs": 22,
+                "pair": 0.13636363636363635
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 14,
+                "worlds": 44,
+                "individual": 0.3181818181818182,
+                "both": 1,
+                "pairs": 22,
+                "pair": 0.045454545454545456
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 44,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 22,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 14,
+                "worlds": 44,
+                "individual": 0.3181818181818182,
+                "both": 1,
+                "pairs": 22,
+                "pair": 0.045454545454545456
+              }
+            }
+          },
+          "2": {
+            "short_near": {
+              "candidate": {
+                "right": 11,
+                "worlds": 44,
+                "individual": 0.25,
+                "both": 0,
+                "pairs": 22,
+                "pair": 0.0
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 44,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 22,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 11,
+                "worlds": 44,
+                "individual": 0.25,
+                "both": 0,
+                "pairs": 22,
+                "pair": 0.0
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 13,
+                "worlds": 44,
+                "individual": 0.29545454545454547,
+                "both": 1,
+                "pairs": 22,
+                "pair": 0.045454545454545456
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 44,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 22,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 13,
+                "worlds": 44,
+                "individual": 0.29545454545454547,
+                "both": 1,
+                "pairs": 22,
+                "pair": 0.045454545454545456
+              }
+            }
+          },
+          "3": {
+            "short_near": {
+              "candidate": {
+                "right": 15,
+                "worlds": 42,
+                "individual": 0.35714285714285715,
+                "both": 3,
+                "pairs": 21,
+                "pair": 0.14285714285714285
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 15,
+                "worlds": 42,
+                "individual": 0.35714285714285715,
+                "both": 3,
+                "pairs": 21,
+                "pair": 0.14285714285714285
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 14,
+                "worlds": 42,
+                "individual": 0.3333333333333333,
+                "both": 3,
+                "pairs": 21,
+                "pair": 0.14285714285714285
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 14,
+                "worlds": 42,
+                "individual": 0.3333333333333333,
+                "both": 3,
+                "pairs": 21,
+                "pair": 0.14285714285714285
+              }
+            }
+          },
+          "4": {
+            "short_near": {
+              "candidate": {
+                "right": 12,
+                "worlds": 42,
+                "individual": 0.2857142857142857,
+                "both": 1,
+                "pairs": 21,
+                "pair": 0.047619047619047616
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 12,
+                "worlds": 42,
+                "individual": 0.2857142857142857,
+                "both": 1,
+                "pairs": 21,
+                "pair": 0.047619047619047616
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 10,
+                "worlds": 42,
+                "individual": 0.23809523809523808,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 10,
+                "worlds": 42,
+                "individual": 0.23809523809523808,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              }
+            }
+          },
+          "5": {
+            "short_near": {
+              "candidate": {
+                "right": 14,
+                "worlds": 42,
+                "individual": 0.3333333333333333,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 14,
+                "worlds": 42,
+                "individual": 0.3333333333333333,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 14,
+                "worlds": 42,
+                "individual": 0.3333333333333333,
+                "both": 1,
+                "pairs": 21,
+                "pair": 0.047619047619047616
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 14,
+                "worlds": 42,
+                "individual": 0.3333333333333333,
+                "both": 1,
+                "pairs": 21,
+                "pair": 0.047619047619047616
+              }
+            }
+          },
+          "6": {
+            "short_near": {
+              "candidate": {
+                "right": 9,
+                "worlds": 42,
+                "individual": 0.21428571428571427,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 9,
+                "worlds": 42,
+                "individual": 0.21428571428571427,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 9,
+                "worlds": 42,
+                "individual": 0.21428571428571427,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 42,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 9,
+                "worlds": 42,
+                "individual": 0.21428571428571427,
+                "both": 0,
+                "pairs": 21,
+                "pair": 0.0
+              }
+            }
+          }
+        }
+      },
+      "code": {
+        "short_near": {
+          "candidate": {
+            "right": 156,
+            "worlds": 256,
+            "individual": 0.609375,
+            "both": 62,
+            "pairs": 128,
+            "pair": 0.484375
+          },
+          "free_strict": {
+            "right": 98,
+            "worlds": 256,
+            "individual": 0.3828125,
+            "both": 36,
+            "pairs": 128,
+            "pair": 0.28125
+          },
+          "constrained": {
+            "right": 156,
+            "worlds": 256,
+            "individual": 0.609375,
+            "both": 62,
+            "pairs": 128,
+            "pair": 0.484375
+          },
+          "prior_adjusted": {
+            "right": 247,
+            "worlds": 256,
+            "individual": 0.96484375,
+            "both": 119,
+            "pairs": 128,
+            "pair": 0.9296875
+          }
+        },
+        "near": {
+          "candidate": {
+            "right": 143,
+            "worlds": 256,
+            "individual": 0.55859375,
+            "both": 50,
+            "pairs": 128,
+            "pair": 0.390625
+          },
+          "free_strict": {
+            "right": 25,
+            "worlds": 256,
+            "individual": 0.09765625,
+            "both": 7,
+            "pairs": 128,
+            "pair": 0.0546875
+          },
+          "constrained": {
+            "right": 143,
+            "worlds": 256,
+            "individual": 0.55859375,
+            "both": 50,
+            "pairs": 128,
+            "pair": 0.390625
+          },
+          "prior_adjusted": {
+            "right": 250,
+            "worlds": 256,
+            "individual": 0.9765625,
+            "both": 122,
+            "pairs": 128,
+            "pair": 0.953125
+          }
+        },
+        "far": {
+          "candidate": {
+            "right": 49,
+            "worlds": 256,
+            "individual": 0.19140625,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "free_strict": {
+            "right": 0,
+            "worlds": 256,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 49,
+            "worlds": 256,
+            "individual": 0.19140625,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "prior_adjusted": {
+            "right": 105,
+            "worlds": 256,
+            "individual": 0.41015625,
+            "both": 20,
+            "pairs": 128,
+            "pair": 0.15625
+          }
+        },
+        "deleted": {
+          "candidate": {
+            "right": 49,
+            "worlds": 256,
+            "individual": 0.19140625,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "free_strict": {
+            "right": 0,
+            "worlds": 256,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 49,
+            "worlds": 256,
+            "individual": 0.19140625,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          },
+          "prior_adjusted": {
+            "right": 66,
+            "worlds": 256,
+            "individual": 0.2578125,
+            "both": 0,
+            "pairs": 128,
+            "pair": 0.0
+          }
+        },
+        "levels": {
+          "1": {
+            "short_near": {
+              "candidate": {
+                "right": 86,
+                "worlds": 86,
+                "individual": 1.0,
+                "both": 43,
+                "pairs": 43,
+                "pair": 1.0
+              },
+              "free_strict": {
+                "right": 77,
+                "worlds": 86,
+                "individual": 0.8953488372093024,
+                "both": 34,
+                "pairs": 43,
+                "pair": 0.7906976744186046
+              },
+              "constrained": {
+                "right": 86,
+                "worlds": 86,
+                "individual": 1.0,
+                "both": 43,
+                "pairs": 43,
+                "pair": 1.0
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 82,
+                "worlds": 86,
+                "individual": 0.9534883720930233,
+                "both": 39,
+                "pairs": 43,
+                "pair": 0.9069767441860465
+              },
+              "free_strict": {
+                "right": 14,
+                "worlds": 86,
+                "individual": 0.16279069767441862,
+                "both": 4,
+                "pairs": 43,
+                "pair": 0.09302325581395349
+              },
+              "constrained": {
+                "right": 82,
+                "worlds": 86,
+                "individual": 0.9534883720930233,
+                "both": 39,
+                "pairs": 43,
+                "pair": 0.9069767441860465
+              }
+            }
+          },
+          "2": {
+            "short_near": {
+              "candidate": {
+                "right": 24,
+                "worlds": 86,
+                "individual": 0.27906976744186046,
+                "both": 1,
+                "pairs": 43,
+                "pair": 0.023255813953488372
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 86,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 43,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 24,
+                "worlds": 86,
+                "individual": 0.27906976744186046,
+                "both": 1,
+                "pairs": 43,
+                "pair": 0.023255813953488372
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 29,
+                "worlds": 86,
+                "individual": 0.3372093023255814,
+                "both": 3,
+                "pairs": 43,
+                "pair": 0.06976744186046512
+              },
+              "free_strict": {
+                "right": 0,
+                "worlds": 86,
+                "individual": 0.0,
+                "both": 0,
+                "pairs": 43,
+                "pair": 0.0
+              },
+              "constrained": {
+                "right": 29,
+                "worlds": 86,
+                "individual": 0.3372093023255814,
+                "both": 3,
+                "pairs": 43,
+                "pair": 0.06976744186046512
+              }
+            }
+          },
+          "3": {
+            "short_near": {
+              "candidate": {
+                "right": 46,
+                "worlds": 84,
+                "individual": 0.5476190476190477,
+                "both": 18,
+                "pairs": 42,
+                "pair": 0.42857142857142855
+              },
+              "free_strict": {
+                "right": 21,
+                "worlds": 84,
+                "individual": 0.25,
+                "both": 2,
+                "pairs": 42,
+                "pair": 0.047619047619047616
+              },
+              "constrained": {
+                "right": 46,
+                "worlds": 84,
+                "individual": 0.5476190476190477,
+                "both": 18,
+                "pairs": 42,
+                "pair": 0.42857142857142855
+              }
+            },
+            "near": {
+              "candidate": {
+                "right": 32,
+                "worlds": 84,
+                "individual": 0.38095238095238093,
+                "both": 8,
+                "pairs": 42,
+                "pair": 0.19047619047619047
+              },
+              "free_strict": {
+                "right": 11,
+                "worlds": 84,
+                "individual": 0.13095238095238096,
+                "both": 3,
+                "pairs": 42,
+                "pair": 0.07142857142857142
+              },
+              "constrained": {
+                "right": 32,
+                "worlds": 84,
+                "individual": 0.38095238095238093,
+                "both": 8,
+                "pairs": 42,
+                "pair": 0.19047619047619047
+              }
+            }
+          }
+        }
+      }
+    },
+    "verdict": "NO-GO for both families on content retrieval and free generation; Code L1 is the only candidate"
+  },
+  "gate02": {
+    "design": "independent 256-pair endpoint; two variables; candidate, free and constrained decoding",
+    "endpoint": {
+      "short": {
+        "candidate": {
+          "right": 296,
+          "worlds": 512,
+          "individual": 0.578125,
+          "both": 69,
+          "pairs": 256,
+          "pair": 0.26953125,
+          "switch_rate": 0.3828125
+        },
+        "free": {
+          "right": 150,
+          "worlds": 512,
+          "individual": 0.29296875,
+          "both": 58,
+          "pairs": 256,
+          "pair": 0.2265625,
+          "switch_rate": 0.30078125
+        },
+        "constrained": {
+          "right": 296,
+          "worlds": 512,
+          "individual": 0.578125,
+          "both": 69,
+          "pairs": 256,
+          "pair": 0.26953125,
+          "switch_rate": 0.3828125
+        },
+        "minus_deleted": {
+          "right": 284,
+          "worlds": 512,
+          "individual": 0.5546875,
+          "both": 70,
+          "pairs": 256,
+          "pair": 0.2734375,
+          "switch_rate": 0.4375
+        },
+        "minus_neutral": {
+          "right": 273,
+          "worlds": 512,
+          "individual": 0.533203125,
+          "both": 44,
+          "pairs": 256,
+          "pair": 0.171875,
+          "switch_rate": 0.27734375
+        },
+        "minus_restored": {
+          "right": 285,
+          "worlds": 512,
+          "individual": 0.556640625,
+          "both": 72,
+          "pairs": 256,
+          "pair": 0.28125,
+          "switch_rate": 0.44921875
+        },
+        "key_binding_interaction_nat": {
+          "mean": 0.20725464797578752,
+          "ci95": [
+            0.1787451023425092,
+            0.23705287729681004
+          ],
+          "total": 53.057189881801605,
+          "n": 256
+        },
+        "both_queries_per_world_and_quartets": {
+          "right": 84,
+          "worlds": 512,
+          "individual": 0.1640625,
+          "individual_ci": [
+            0.11876565103239936,
+            0.22229082271663506
+          ],
+          "both": 18,
+          "pairs": 256,
+          "pair": 0.0703125,
+          "pair_ci": [
+            0.044935547461970905,
+            0.10839432915401234
+          ]
+        }
+      },
+      "2k": {
+        "candidate": {
+          "right": 266,
+          "worlds": 512,
+          "individual": 0.51953125,
+          "both": 32,
+          "pairs": 256,
+          "pair": 0.125,
+          "switch_rate": 0.2109375
+        },
+        "free": {
+          "right": 85,
+          "worlds": 512,
+          "individual": 0.166015625,
+          "both": 17,
+          "pairs": 256,
+          "pair": 0.06640625,
+          "switch_rate": 0.09765625
+        },
+        "constrained": {
+          "right": 266,
+          "worlds": 512,
+          "individual": 0.51953125,
+          "both": 32,
+          "pairs": 256,
+          "pair": 0.125,
+          "switch_rate": 0.2109375
+        },
+        "minus_deleted": {
+          "right": 250,
+          "worlds": 512,
+          "individual": 0.48828125,
+          "both": 18,
+          "pairs": 256,
+          "pair": 0.0703125,
+          "switch_rate": 0.1640625
+        },
+        "minus_neutral": {
+          "right": 258,
+          "worlds": 512,
+          "individual": 0.50390625,
+          "both": 14,
+          "pairs": 256,
+          "pair": 0.0546875,
+          "switch_rate": 0.1015625
+        },
+        "minus_restored": {
+          "right": 253,
+          "worlds": 512,
+          "individual": 0.494140625,
+          "both": 21,
+          "pairs": 256,
+          "pair": 0.08203125,
+          "switch_rate": 0.17578125
+        },
+        "key_binding_interaction_nat": {
+          "mean": 0.04975397459929809,
+          "ci95": [
+            0.041454693739069626,
+            0.05873106034996453
+          ],
+          "total": 12.737017497420311,
+          "n": 256
+        },
+        "both_queries_per_world_and_quartets": {
+          "right": 26,
+          "worlds": 512,
+          "individual": 0.05078125,
+          "individual_ci": [
+            0.02785283977992318,
+            0.09100174721006463
+          ],
+          "both": 2,
+          "pairs": 256,
+          "pair": 0.0078125,
+          "pair_ci": [
+            0.002145090367681419,
+            0.02803276830153576
+          ]
+        }
+      }
+    },
+    "verdict": "NO-GO for candidate, free and constrained decoding"
+  },
+  "gate03": {
+    "design": "independent 256-pair endpoint; three fact formats; crossed name/order/world controls",
+    "endpoint": {
+      "short": {
+        "python": {
+          "candidate": {
+            "right": 260,
+            "worlds": 512,
+            "individual": 0.5078125,
+            "both": 83,
+            "pairs": 256,
+            "pair": 0.32421875
+          },
+          "free": {
+            "right": 55,
+            "worlds": 512,
+            "individual": 0.107421875,
+            "both": 16,
+            "pairs": 256,
+            "pair": 0.0625
+          },
+          "constrained": {
+            "right": 260,
+            "worlds": 512,
+            "individual": 0.5078125,
+            "both": 83,
+            "pairs": 256,
+            "pair": 0.32421875
+          },
+          "crossed_eight": 0,
+          "crossed_first": 0.8212890625,
+          "crossed_last": 0.185546875
+        },
+        "natural": {
+          "candidate": {
+            "right": 246,
+            "worlds": 512,
+            "individual": 0.48046875,
+            "both": 26,
+            "pairs": 256,
+            "pair": 0.1015625
+          },
+          "free": {
+            "right": 0,
+            "worlds": 512,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 256,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 246,
+            "worlds": 512,
+            "individual": 0.48046875,
+            "both": 26,
+            "pairs": 256,
+            "pair": 0.1015625
+          },
+          "crossed_eight": 0,
+          "crossed_first": 0.376953125,
+          "crossed_last": 0.61328125
+        },
+        "kv": {
+          "candidate": {
+            "right": 256,
+            "worlds": 512,
+            "individual": 0.5,
+            "both": 103,
+            "pairs": 256,
+            "pair": 0.40234375
+          },
+          "free": {
+            "right": 128,
+            "worlds": 512,
+            "individual": 0.25,
+            "both": 53,
+            "pairs": 256,
+            "pair": 0.20703125
+          },
+          "constrained": {
+            "right": 256,
+            "worlds": 512,
+            "individual": 0.5,
+            "both": 103,
+            "pairs": 256,
+            "pair": 0.40234375
+          },
+          "crossed_eight": 0,
+          "crossed_first": 0.8974609375,
+          "crossed_last": 0.1044921875
+        }
+      },
+      "2k": {
+        "python": {
+          "candidate": {
+            "right": 253,
+            "worlds": 512,
+            "individual": 0.494140625,
+            "both": 29,
+            "pairs": 256,
+            "pair": 0.11328125
+          },
+          "free": {
+            "right": 80,
+            "worlds": 512,
+            "individual": 0.15625,
+            "both": 8,
+            "pairs": 256,
+            "pair": 0.03125
+          },
+          "constrained": {
+            "right": 253,
+            "worlds": 512,
+            "individual": 0.494140625,
+            "both": 29,
+            "pairs": 256,
+            "pair": 0.11328125
+          },
+          "crossed_eight": 0,
+          "crossed_first": 0.4599609375,
+          "crossed_last": 0.5478515625
+        },
+        "natural": {
+          "candidate": {
+            "right": 255,
+            "worlds": 512,
+            "individual": 0.498046875,
+            "both": 33,
+            "pairs": 256,
+            "pair": 0.12890625
+          },
+          "free": {
+            "right": 0,
+            "worlds": 512,
+            "individual": 0.0,
+            "both": 0,
+            "pairs": 256,
+            "pair": 0.0
+          },
+          "constrained": {
+            "right": 255,
+            "worlds": 512,
+            "individual": 0.498046875,
+            "both": 33,
+            "pairs": 256,
+            "pair": 0.12890625
+          },
+          "crossed_eight": 0,
+          "crossed_first": 0.373046875,
+          "crossed_last": 0.626953125
+        },
+        "kv": {
+          "candidate": {
+            "right": 242,
+            "worlds": 512,
+            "individual": 0.47265625,
+            "both": 17,
+            "pairs": 256,
+            "pair": 0.06640625
+          },
+          "free": {
+            "right": 82,
+            "worlds": 512,
+            "individual": 0.16015625,
+            "both": 5,
+            "pairs": 256,
+            "pair": 0.01953125
+          },
+          "constrained": {
+            "right": 242,
+            "worlds": 512,
+            "individual": 0.47265625,
+            "both": 17,
+            "pairs": 256,
+            "pair": 0.06640625
+          },
+          "crossed_eight": 0,
+          "crossed_first": 0.4716796875,
+          "crossed_last": 0.53125
+        }
+      }
+    },
+    "verdict": "NO-GO in Python, Russian phrase and arrow formats"
+  },
+  "sources": {
+    "runs/long_context_gate0/summary.json": "e1939c373f8e535b6bcb27f2a8ba57fae1e5d53252445b0fae3a974bc4c04c8f",
+    "runs/long_context_gate0/manifest.json": "1ba56a63540c44b1ed313762129a64be690c7311c10d4608be43dc252b9267c2",
+    "runs/long_context_gate01/calibration_stats.json": "7757ba791153c927df3e81e775a570c182f971f3f4aef06cb25d87f087a897b2",
+    "runs/long_context_gate02/endpoint_stats.json": "a73cdbd71d3900897c1bba4c56b0ad8c426fe60a4fe1f84eb7975f6ea5c034d7",
+    "runs/long_context_gate02/verification.json": "d225811caa730a807d6e8680ee1d84364bbd1d843298f0741e1d1c1794922aef",
+    "runs/long_context_gate03/endpoint_stats.json": "7a9d4c1c8493fb2eae990720dee051ffed5bd8df0e24de50c42446ebc49cba0c",
+    "runs/long_context_gate03/verification.json": "a453360246921052181478ee8ad96a8171aa860693d34e71e1b904e91ababa87"
+  }
+}

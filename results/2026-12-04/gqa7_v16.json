@@ -1,0 +1,192 @@
+{
+  "experiment": "Base vs matched-parameter GQA-7",
+  "snapshot": "2026-12-04",
+  "status": "completed paired training and cloud evaluation; one seed; recorded console readback",
+  "protocol": {
+    "seed": 1,
+    "sequence_length": 1024,
+    "micro_batch": 16,
+    "global_batch_tokens": 32768,
+    "steps_per_arm": 13276,
+    "targets_per_arm": 435027968,
+    "base": {
+      "parameters": 21730944,
+      "layers": 6,
+      "d_ff": 1024
+    },
+    "gqa7": {
+      "parameters": 21756416,
+      "layers": 7,
+      "d_ff": 832
+    },
+    "note": "GQA-7 changes depth and FFN width as well as the KV-head count. The global batch is 32,768 tokens, not the 65,536 used by the 2026-11-27 S2 runs; absolute NLL is therefore not comparable with the S2 snapshot."
+  },
+  "training": {
+    "session_wall_seconds": 13872.4,
+    "runner_wall_seconds": 13854.067,
+    "training_ok": true,
+    "runner_exit_code": 1,
+    "full_validation_ok": false,
+    "full_validation_error": "ModuleNotFoundError: No module named 'palimpsa'",
+    "base": {
+      "worker_seconds": 12084.81,
+      "median_tok_s": 36904,
+      "peak_allocated_gib": 6.12,
+      "amp_skips": 2
+    },
+    "gqa7": {
+      "worker_seconds": 13819.121,
+      "median_tok_s": 32280,
+      "peak_allocated_gib": 6.12,
+      "amp_skips": 3
+    },
+    "speed_ratio_gqa7_over_base": 0.8747019293301539
+  },
+  "validation_200_windows_per_domain": {
+    "base": {
+      "web": 3.7114655826076377,
+      "code": 1.9199416503940245,
+      "math": 2.812908981859513,
+      "macro": 2.8147720716203914
+    },
+    "gqa7": {
+      "web": 3.7039708820557427,
+      "code": 1.9136833932287884,
+      "math": 2.8063948750208665,
+      "macro": 2.8080163834351324
+    },
+    "macro_delta": -0.006755688185259068
+  },
+  "full_validation": {
+    "windows_per_domain": {
+      "web": 2134,
+      "code": 2386,
+      "math": 2010
+    },
+    "window_length": 1024,
+    "target_tokens": 6686720,
+    "base": {
+      "web": 3.7040503843500874,
+      "code": 1.97287238079645,
+      "math": 2.670709720369632,
+      "macro": 2.782544161838723
+    },
+    "gqa7": {
+      "web": 3.6975203493645634,
+      "code": 1.9661731843022294,
+      "math": 2.6618068925066396,
+      "macro": 2.7751668087244776
+    },
+    "macro_delta": -0.007377353114245366
+  },
+  "heldout": {
+    "split_seed": 20261130,
+    "forward_dtype": "float32",
+    "scores": {
+      "arc_easy": {
+        "n": 2120,
+        "base_raw": 831,
+        "gqa7_raw": 869,
+        "base_norm": 741,
+        "gqa7_norm": 771,
+        "base_only_norm": 117,
+        "gqa7_only_norm": 147,
+        "base_raw_accuracy": 0.3919811320754717,
+        "gqa7_raw_accuracy": 0.4099056603773585,
+        "base_norm_accuracy": 0.34952830188679246,
+        "gqa7_norm_accuracy": 0.36367924528301887,
+        "norm_delta_pp": 1.4150943396226414
+      },
+      "hellaswag": {
+        "n": 9786,
+        "base_raw": 2580,
+        "gqa7_raw": 2613,
+        "base_norm": 2644,
+        "gqa7_norm": 2666,
+        "base_only_norm": 375,
+        "gqa7_only_norm": 397,
+        "base_raw_accuracy": 0.26364193746167996,
+        "gqa7_raw_accuracy": 0.2670141017780503,
+        "base_norm_accuracy": 0.27018189249948904,
+        "gqa7_norm_accuracy": 0.27243000204373596,
+        "norm_delta_pp": 0.22481095442468832
+      },
+      "mathqa": {
+        "n": 4219,
+        "base_raw": 931,
+        "gqa7_raw": 923,
+        "base_norm": 910,
+        "gqa7_norm": 926,
+        "base_only_norm": 226,
+        "gqa7_only_norm": 242,
+        "base_raw_accuracy": 0.22066840483526903,
+        "gqa7_raw_accuracy": 0.21877222090542783,
+        "base_norm_accuracy": 0.21569092201943588,
+        "gqa7_norm_accuracy": 0.21948328987911828,
+        "norm_delta_pp": 0.3792367859682389
+      },
+      "sciq": {
+        "n": 744,
+        "base_raw": 492,
+        "gqa7_raw": 517,
+        "base_norm": 472,
+        "gqa7_norm": 465,
+        "base_only_norm": 46,
+        "gqa7_only_norm": 39,
+        "base_raw_accuracy": 0.6612903225806451,
+        "gqa7_raw_accuracy": 0.6948924731182796,
+        "base_norm_accuracy": 0.6344086021505376,
+        "gqa7_norm_accuracy": 0.625,
+        "norm_delta_pp": -0.9408602150537635
+      },
+      "sciq_without_support": {
+        "n": 744,
+        "base_raw": 281,
+        "gqa7_raw": 279,
+        "base_norm": 284,
+        "gqa7_norm": 289,
+        "base_only_norm": 41,
+        "gqa7_only_norm": 46,
+        "base_raw_accuracy": 0.37768817204301075,
+        "gqa7_raw_accuracy": 0.375,
+        "base_norm_accuracy": 0.3817204301075269,
+        "gqa7_norm_accuracy": 0.38844086021505375,
+        "norm_delta_pp": 0.6720430107526881
+      }
+    },
+    "paired_mcnemar_normalized": {
+      "arc_easy": {
+        "base_only": 117,
+        "gqa7_only": 147,
+        "p_exact_two_sided": 0.07408936428582724
+      },
+      "hellaswag": {
+        "base_only": 375,
+        "gqa7_only": 397,
+        "p_exact_two_sided": 0.4497862635341612
+      },
+      "mathqa": {
+        "base_only": 226,
+        "gqa7_only": 242,
+        "p_exact_two_sided": 0.48811455499782097
+      },
+      "sciq": {
+        "base_only": 46,
+        "gqa7_only": 39,
+        "p_exact_two_sided": 0.5154257318839004
+      },
+      "sciq_without_support": {
+        "base_only": 41,
+        "gqa7_only": 46,
+        "p_exact_two_sided": 0.6682849967188074
+      }
+    },
+    "note": "This held-out sample and harness differ from the 2026-11-27 user-measured benchmark table; do not compare the two tables cell by cell."
+  },
+  "sources": {
+    "runs/gqa7/t4_train_v16_readback.json": "0c2f7c144efb9e664915d755bf7b89198417aaf62ec0a77282836d050ef4e521",
+    "runs/gqa7/t4_eval_v16_readback.json": "2174a8f471303be64171de6c8237d80c0301657e38742ad16811e3f23c00d507",
+    "runs/gqa7/checks.json": "2c0b668ee7206f2d66c4b43f1750924a79ca02c9b4affc99fcbef110017d3735",
+    "runs/gqa7/rtx2050_profile/summary.json": "03e562f13009a1b7ae17555fae5e49ac5156bc7d2ee63c6cb028c48c0b0cda43"
+  }
+}

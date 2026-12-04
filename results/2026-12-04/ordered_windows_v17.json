@@ -1,0 +1,28 @@
+{
+  "experiment": "Ordered Windows v17 (Base, OW-Signed, OW-Symmetric)",
+  "snapshot": "2026-12-04",
+  "status": "unverified user-reported endpoint figures; no endpoint readback or trained OW weights available locally",
+  "user_reported": {
+    "macro_nll": {
+      "base": 2.782,
+      "ow_signed": 2.848,
+      "ow_symmetric": 2.861
+    },
+    "implied_deltas": {
+      "ow_signed_minus_base": 0.066,
+      "ow_symmetric_minus_base": 0.079,
+      "ow_signed_minus_symmetric": -0.013
+    },
+    "signed_generation_speedup_percent": 17.5,
+    "source": "task brief transcribed in docs/scale30m/ordered_windows.md; not a console or JSON readback"
+  },
+  "local_artifacts": {
+    "submission_bundle": "prepared, not published",
+    "smoke": "two-step smoke per arm; not a trained result"
+  },
+  "decision": "Keep OW out of the 30M control; a single-block test is conditional on the missing v17 readback.",
+  "sources": {
+    "docs/scale30m/ordered_windows.md": "208d5e0760e07d3af79464e3e5c1fe75a48826777dabf4199415de7021bca3e1",
+    "runs/ordered_windows/kaggle_smoke_20261130/summary.json": "67f1db09e6725f12970167b11281b2773a0dffd85b6592f73fc390e99ddf89d6"
+  }
+}
