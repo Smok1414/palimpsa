@@ -1,0 +1,139 @@
+{
+  "experiment": "Paired dialogue SFT v1.2 (Base and SymA)",
+  "snapshot": "2026-12-04",
+  "status": "completed; user-provided console readback; one training seed; confounded with v1 by data, exposure and hardware",
+  "design": {
+    "training_examples": 4000,
+    "updates": 250,
+    "assistant_and_eos_targets_per_arm": 121341,
+    "context_cap": 512,
+    "parents": "1.30B Base and SymA checkpoints at step 19836",
+    "note": "v1 used 1,536 examples, 96 updates, 80,903 targets and a 256-token cap. The code share of supervised targets rose from about 11% to 49%."
+  },
+  "generation": {
+    "columns": [
+      "base_native",
+      "base_v1",
+      "base_v1_2",
+      "syma_native",
+      "syma_v1",
+      "syma_v1_2"
+    ],
+    "rows": {
+      "original_instructions": [
+        "0/64",
+        "2/64",
+        "0/64",
+        "0/64",
+        "18/64",
+        "1/64"
+      ],
+      "original_gsm8k": [
+        "0/80",
+        "2/80",
+        "1/80",
+        "0/80",
+        "0/80",
+        "1/80"
+      ],
+      "original_restricted_python": [
+        "0/64",
+        "48/64",
+        "0/64",
+        "0/64",
+        "45/64",
+        "0/64"
+      ],
+      "fresh_gsm8k": [
+        "0/64",
+        "0/64",
+        "0/64",
+        "0/64",
+        "0/64",
+        "0/64"
+      ],
+      "boolq": [
+        "0/64",
+        "0/64",
+        "0/64",
+        "0/64",
+        "0/64",
+        "0/64"
+      ],
+      "restricted_mbpp": [
+        "0/7",
+        "0/7",
+        "0/7",
+        "0/7",
+        "0/7",
+        "0/7"
+      ],
+      "family_held_out_instructions": [
+        "0/140",
+        "0/140",
+        "0/140",
+        "0/140",
+        "0/140",
+        "0/140"
+      ],
+      "family_held_out_mathematics": [
+        "2/120",
+        "2/120",
+        "3/120",
+        "2/120",
+        "0/120",
+        "1/120"
+      ],
+      "family_held_out_text_understanding": [
+        "0/40",
+        "0/40",
+        "1/40",
+        "0/40",
+        "0/40",
+        "0/40"
+      ]
+    }
+  },
+  "diagnostics": {
+    "language_macro_nll_increase": {
+      "base": 0.1554,
+      "syma": 0.1777
+    },
+    "assistant_token_nll": {
+      "validation_macro": {
+        "base": {
+          "native": 2.2537,
+          "v1_2": 0.3315
+        },
+        "syma": {
+          "native": 2.1545,
+          "v1_2": 0.321
+        }
+      },
+      "family_held_out_macro": {
+        "base": {
+          "native": 2.0805,
+          "v1_2": 1.5
+        },
+        "syma": {
+          "native": 2.0302,
+          "v1_2": 1.4849
+        }
+      }
+    },
+    "memorization_160_updates": {
+      "base_exact": "109/128",
+      "syma_exact": "115/128"
+    }
+  },
+  "controlled_ab": {
+    "A_functional_python": "45/64",
+    "B_functional_python": "0/64",
+    "E_functional_python": "0/64",
+    "note": "A reproduced v1; B and E changed category weighting. This shows the code result is sensitive to the training mixture."
+  },
+  "sources": {
+    "runs/local_10m/paired_dialog_sft_v12/v14_console_results.md": "00fd9d340feef9aff76eedc7783822b17be6e838fd4722e62be45d1f5bccc367",
+    "runs/local_10m/paired_dialog_sft_v12/diagnostics/report.md": "ee1e4a382c65d878e95cba0ae29aedf9fbe1f6dbcb5040bdfd559c7a72c615ae"
+  }
+}

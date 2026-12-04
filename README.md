@@ -2,7 +2,8 @@
 
 ![Palimpsa — a PyTorch testbed for attention mechanisms, illustrated with a causal attention grid](assets/palimpsa-banner.png)
 
-[Research findings](docs/RESEARCH.md) · [Results](#measured-results-single-seed) · [Reproduce](#reproduce) · [Provenance](docs/PROVENANCE.md)
+[Research findings](docs/RESEARCH.md) · [Results](#measured-results-single-seed) ·
+[2026-12-04 update](docs/RESULTS_2026-12-04.md) · [Reproduce](#reproduce) · [Provenance](docs/PROVENANCE.md)
 
 **Open research project.** Palimpsa's source code, documented experimental methods, and aggregate results are
 publicly available for inspection. The repository includes instructions for running the published research code.
@@ -11,19 +12,23 @@ Research code for **SymA**: softmax attention with no positional encoding (NoPE)
 exact-match-length (ℓ) bias and a FoX-style forget-gate bias. It is compared with a Llama-style baseline (RoPE,
 SwiGLU, RMSNorm, QK-norm, grouped-query attention). "Palimpsa" is a working name.
 
-**Status: research in progress.** Results snapshot of 2026-11-27. Stage S2 and a small paired dialogue fine-tuning pilot
-are complete at the 10M-class scale. The 30M and 100M stages have speed probes only. This repository contains research
-code and aggregate results.
+**Status: research in progress.** Results snapshot of 2026-12-04. Stage S2 and two paired dialogue fine-tuning pilots
+are complete at the 10M-class scale. The 30M stage has a speed probe and a prepared training plan but no training run;
+the 100M stage has a speed probe only. Long-context retrieval gates on the frozen 10M Base and the H1 routing screen
+are negative. This repository contains research code and aggregate results.
 
 ## Research at a glance
 
 - **Language modeling.** SymA had lower validation loss than Base across web, code, and math at the same token budget.
   Downstream benchmark results favored different models by task.
-- **Context retrieval.** A3 led the exact-match binding test. Its advantage depended on the record and query sharing a
-  token suffix. Table swaps and activation interventions helped narrow down where this behavior affects the readout.
+- **Context retrieval.** A3 led the 0.435B exact-match binding test. Its advantage depended on the record and query
+  sharing a token suffix. Four later gates on the frozen 10M Base found no usable 2K fact retrieval, although the
+  model was sensitive to the requested name.
+- **Matched-parameter alternatives.** GQA-7 had a small full-validation NLL advantage at 435M targets per arm and
+  mixed held-out accuracy; it trained 12.5% slower. One seed, and depth and FFN width changed with the KV-head count.
 - **Attempts to improve transfer.** Varying separators helped some held-out query forms. Two short mixed-data language
-  modeling pilots missed their predefined targets. The paired dialogue pilot improved some instruction and coding checks
-  while increasing language-modeling loss.
+  modeling pilots missed their predefined targets. The paired dialogue v1 pilot improved some instruction and coding
+  checks while increasing language-modeling loss; the v1.2 repeat did not reproduce the coding result.
 
 The [research notes](docs/RESEARCH.md) cover the experiments, controls, negative results, and remaining questions.
 
@@ -193,14 +198,44 @@ code families. On a separate matched subset of ordinary validation windows, macr
 prompts. Overlap with the pretraining data was not measured. See the
 [aggregate results](results/2026-11-27_aggregate.json) and [provenance](docs/PROVENANCE.md).
 
+### Results added on 2026-12-04
+
+These results postdate the 2026-11-27 snapshot. The detailed document is
+[docs/RESULTS_2026-12-04.md](docs/RESULTS_2026-12-04.md); the aggregate extracts are in
+[`results/2026-12-04/`](results/2026-12-04/), and each extract records the SHA-256 of the working-copy readback it
+came from. The raw readbacks, checkpoints and evaluation harnesses are not published.
+
+| Experiment | Status | Main result |
+|---|---|---|
+| GQA-7 vs Base, 435M targets per arm | completed, one seed | Full-validation macro NLL −0.00738; held-out normalized accuracy mixed (ARC-Easy +1.42 pp, p = 0.074; SciQ −0.94 pp, p = 0.515); 12.5% slower (32,280 vs 36,904 tok/s). |
+| Long-context Gates 0–0.3 on frozen B_d435 | negative | Gate 0.1 at 2K: Binding 6/128 exact pairs and Code 50/128 by choice; Gate 0.2 independent endpoint: 32/256; Gate 0.3 independent endpoint: 29/256 Python, 33/256 Russian phrase, 17/256 arrow. All gates returned NO-GO before D1/D2. |
+| H1 routing screen, frozen 10M Base | negative | At 16K: H1 NLL 3.51927 vs local-window 3.50875 and dense 3.98742; remote cohort recall 1.98% vs oracle 24.03%; prefill 4,556 vs 49,929 tok/s. |
+| Ordered Windows v17 | unverified | Owner-reported macro NLL 2.782 Base / 2.848 Signed / 2.861 Symmetric and about 17.5% faster Signed generation. No readback or trained weights were available locally; excluded from the 30M control. |
+| Dialogue SFT v1.2 | preliminary, negative | Both arms 0/64 on the original restricted Python suite (v1: 48/64 Base, 45/64 SymA); 0/64 fresh GSM8K and BoolQ, 0/7 MBPP. Language macro NLL rose 0.1554 (Base) and 0.1777 (SymA). Confounded with v1 by data, exposure and hardware. |
+| 30M Base preparation | incomplete | 576 × 9 geometry, 31,862,592 non-embedding / 50,294,592 total parameters; 1.6B-target plan and coverage replay only. No 30M training run. |
+
+The GQA-7 comparison changes depth and FFN width as well as the KV-head count, and it uses a 32,768-token global
+batch rather than the 65,536 of the S2 runs; its absolute NLL is not comparable with the 2026-11-27 table. The
+long-context gates and the H1 screen use one frozen Base checkpoint trained at 1,024 tokens, so they do not measure
+SymA or a long-context-trained model. The 2026-12-04 held-out sample also differs from the 2026-11-27 benchmark
+sample; do not compare the two tables cell by cell.
+
 ## What is NOT established yet
 
 - **Quality at equal compute:** G2c matches training tokens. SymA uses more GPU time per token in the measured runs.
-- **S3 (30M models, three seeds, gate G3) and the 100M model:** not started. Only speed probes exist for these sizes.
-- **Seed variance:** every training result above is one run. No confidence interval over seeds exists.
+- **S3 (30M models, three seeds, gate G3) and the 100M model:** not started. The 30M stage has a plan, a coverage
+  replay and a 12-step local smoke; the 100M stage has a speed probe only.
+- **Seed variance:** every training result above is one run. No confidence interval over seeds exists. The 0.012
+  nats/token level is a planning assumption, not a measurement.
+- **Long-context retrieval at 2K:** the four gates are negative on one frozen 1,024-token-trained Base checkpoint.
+  This does not establish a SymA limitation or an architectural limit.
+- **GQA-7:** one seed; depth and FFN width are confounded with the KV-head count; no equal-wall-time result.
+- **Ordered Windows v17:** owner-reported only; no endpoint readback or trained weights were available locally.
+- **Dialogue SFT v1.2:** one seed and confounded with v1 by data, exposure and hardware; the code drop is not
+  attributed to the architecture.
 - **Training-data overlap with the downstream benchmarks** was not checked (`training_data_overlap_checked: false` in the
   benchmark files).
-- **Breadth of generation quality:** the dialogue pilot uses short exact-match and restricted code checks.
+- **Breadth of generation quality:** the dialogue pilots use short exact-match and restricted code checks.
 
 ## Benchmarks (user-measured; run by the owner, harness not included)
 
@@ -264,7 +299,11 @@ The direction is consistent with the idea that the ℓ bias rewards copying afte
   25 steps, so the planned resume check with tolerance 0.01 could not be confirmed on CUDA (after a resume the
   difference was 0.024). Resume equivalence is covered by the deterministic CPU test in
   `tests/test_t9_train.py`.
-- Generated text can repeat (see above). The dialogue pilot uses greedy generation with fixed output limits.
+- Generated text can repeat (see above). The dialogue pilots use greedy generation with fixed output limits.
+- The 2026-12-04 GQA-7 comparison uses 32,768-token global batches and a different held-out sample from the
+  2026-11-27 table. The long-context and H1 screens use a single frozen checkpoint trained at 1,024 tokens.
+- The 2026-12-04 aggregate extracts are derived from working-copy readbacks; the raw readbacks and checkpoints are
+  not in this repository, so those numbers are traceable but not reproducible from it alone.
 
 ## Data
 
@@ -342,4 +381,4 @@ tokenizer file is not included in the repository.
     tests/       T1-T12
     results/     result files behind every number in this README (no paths, no private identifiers)
     configs/     dataset revisions and the sha256 list of the raw files
-    docs/        PROVENANCE.md: number -> file table
+    docs/        PROVENANCE.md: number -> file table; RESULTS_2026-12-04.md: post-snapshot results
