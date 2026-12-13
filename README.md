@@ -11,9 +11,12 @@ Research code for **SymA**: softmax attention with no positional encoding (NoPE)
 exact-match-length (ℓ) bias and a FoX-style forget-gate bias. It is compared with a Llama-style baseline (RoPE,
 SwiGLU, RMSNorm, QK-norm, grouped-query attention). "Palimpsa" is a working name.
 
-**Status: research in progress.** Results snapshot of 2026-11-27. Stage S2 and a small paired dialogue fine-tuning pilot
-are complete at the 10M-class scale. The 30M and 100M stages have speed probes only. This repository contains research
-code and aggregate results.
+**Status: research in progress.** This branch (`dev/snapshot-2026-12-13`) is a development/research snapshot of the
+working tree as of 2026-12-13, published for inspection alongside — not instead of — the `main` branch, which remains
+the prior curated public snapshot (2026-11-27). The historical SymA results below are the 2026-11-27 snapshot;
+later hybrid-memory work (HS-1 and HS-2) is summarized in [Current research](#current-research-h1-bhs-1-and-hs-2) and
+linked, not duplicated, here. This repository contains research code and aggregate results, but no data, tokenized
+corpora, checkpoints, or run outputs (see [Repository layout](#repository-layout)).
 
 ## Research at a glance
 
@@ -54,6 +57,39 @@ One code path (`palimpsa/model.py`) builds every variant:
 The code also contains two further candidates, a gated residual stream (`--residual gr`) and a sigmoid gate on the
 attention output (`--attn-gate`). They have unit tests but **no training results**, and they are not part of the
 claims below.
+
+## Current research: H1-B/HS-1 and HS-2
+
+After the SymA snapshot above, the project explored a hybrid architecture, **H1-B**: a Transformer with a parallel
+Delta-state branch whose output is added to the attention output (`palimpsa/hybrid.py`). The design rationale, prior-art
+audit, and concept verdicts are in
+[`docs/architecture_discovery/hybrid_memory/00_EXECUTIVE_SUMMARY.md`](docs/architecture_discovery/hybrid_memory/00_EXECUTIVE_SUMMARY.md);
+implementation and numerical qualification (local CPU tests and short smoke runs only) are reported in
+[`10_IMPLEMENTATION_QUALIFICATION_REPORT.md`](docs/architecture_discovery/hybrid_memory/10_IMPLEMENTATION_QUALIFICATION_REPORT.md).
+
+**HS-1 (tiny synthetic mechanism test, complete).** The pre-registered protocol
+([`05_EXPERIMENT_PROTOCOL_HS1.md`](docs/architecture_discovery/hybrid_memory/05_EXPERIMENT_PROTOCOL_HS1.md), with the
+2026-12-12 amendment in
+[`HS1_AMENDMENT_2026-12-12.md`](docs/architecture_discovery/hybrid_memory/HS1_AMENDMENT_2026-12-12.md)) tested whether
+H1-B improves a synthetic gated state-update task (last-write-wins over ~32-token sequences, vocabulary 512) relative
+to a parameter-matched Transformer, without destroying a copy task. Per the confirmatory report
+([`12_CONFIRMATORY_REPORT.md`](docs/architecture_discovery/hybrid_memory/12_CONFIRMATORY_REPORT.md), driver verdict GO
+on gates 1–6, independently recomputed from predictions), HB reached a mean gated state-update accuracy of 0.9967 over
+5 seeds versus 0.2757 for the iso-parameter Transformer, with the copy task intact (1.0 on all 5 seeds). This is a
+**mechanism result on synthetic data only** — as the HS-2 protocol itself states, HS-1 proves the last-write-wins
+mechanism on synthetic data, not an advantage in language modeling
+([`13_HS2_REAL_LM_PROTOCOL.md`](docs/architecture_discovery/hybrid_memory/13_HS2_REAL_LM_PROTOCOL.md)). The pilot that
+preceded it is in [`11_PILOT_QUALIFICATION_REPORT.md`](docs/architecture_discovery/hybrid_memory/11_PILOT_QUALIFICATION_REPORT.md).
+
+**HS-2 (real language-modeling successor, not yet run).** HS-2 asks whether the H1-B parallel Delta branch beats a
+Llama-style baseline on natural web/code/math tokens at 10M scale. Only stage 1 exists so far: local
+implementation/test infrastructure (`palimpsa/hs2_train.py`, `tests/test_t21_hs2_stage1.py`), covering trainer/eval
+parity, exact resume, and determinism pins, with no training run and **no real-LM score for HB**
+([`tasks/hs2_stage1_todo.md`](tasks/hs2_stage1_todo.md)). The full protocol is still an unfrozen pre-registered draft —
+its own status line reads "training not launched," and no Kaggle screen or confirmatory run has been performed
+([`13_HS2_REAL_LM_PROTOCOL.md`](docs/architecture_discovery/hybrid_memory/13_HS2_REAL_LM_PROTOCOL.md)). The HS-2
+stage-2 implementation, actively developed in the working tree, was deliberately excluded from this snapshot and
+must not be read as completed or published work.
 
 ## Measured results (single seed)
 
@@ -202,12 +238,17 @@ prompts. Overlap with the pretraining data was not measured. See the
   benchmark files).
 - **Breadth of generation quality:** the dialogue pilot uses short exact-match and restricted code checks.
 
-## Benchmarks (user-measured; run by the owner, harness not included)
+## Benchmarks (user-measured)
 
 Zero-shot accuracies of the four 10M-class models at step 6,638, run by the project owner on a local GPU
-(float32, 0-shot, log-likelihood scoring; each cell is `acc / acc_norm` in %). **The evaluation harness is not
-included in this repository, so these numbers cannot be reproduced from it.** The prompt format, scoring rule, dataset
-URL and dataset sha256 of every benchmark are recorded in `results/benchmarks/`, so the protocol can be re-implemented.
+(float32, 0-shot, log-likelihood scoring; each cell is `acc / acc_norm` in %). **These exact numbers cannot be
+reproduced from this repository alone.** The branch does now contain release-style evaluation scripts for the same
+benchmark families — e.g. [`scripts/bench_1300_short.py`](scripts/bench_1300_short.py) (ARC-Easy, HellaSwag, PIQA,
+MathQA, and others) and [`scripts/gqa7_bench.py`](scripts/gqa7_bench.py) — but they target later 1.30B-token
+checkpoints, not the step-6,638 checkpoints behind this table, and the required checkpoints and cached datasets are
+not published (`data/`, `runs/` and checkpoint files are excluded; see `.gitignore`). Script availability therefore
+does not reproduce this table. The prompt format, scoring rule, dataset URL and dataset sha256 of every benchmark are
+recorded in `results/benchmarks/`, so the protocol can be re-implemented once checkpoints are available.
 
 | Model | ARC-Easy | HellaSwag | PIQA | MathQA |
 |---|---:|---:|---:|---:|
@@ -303,7 +344,7 @@ version of those sessions is not recorded in the result files. G1 and the benchm
 (`pip install -r requirements.txt`); the data scripts also need `pyarrow`, `tokenizers` and `huggingface_hub`.
 
 ```bash
-# tests (CPU is enough): T1-T12, one file per topic
+# tests (CPU is enough): topic test files in tests/
 python -m pytest -q
 
 # tiny CPU training run on real or synthetic token files (layout: <root>/<web|code|math>/{train,val}.bin)
@@ -337,9 +378,16 @@ tokenizer file is not included in the repository.
 
 ## Repository layout
 
-    palimpsa/    model, symbolic (ℓ and the fused bias), loader, train, eval, sampling, synthetic tasks, data helpers
-    scripts/     data preparation, synthetic suite S1, S2 plan and Kaggle runner, generation, paired McNemar test
-    tests/       T1-T12
+    palimpsa/    model, symbolic (ℓ and the fused bias), loader, train, eval, sampling, synthetic tasks, data helpers,
+                 plus later research code (hybrid/H1-B, nontransformer, depth recurrence, HS-2 stage-1 trainer)
+    scripts/     data preparation, synthetic suite S1, S2 plan and Kaggle runner, generation, paired McNemar test,
+                 evaluation/benchmark scripts, HS-1 protocol/freeze/run/audit scripts
+    tests/       T1-T21 plus topic tests (hybrid/H1-B, HS-1 confirmatory, HS-2 stage 1, constraint probe, depth, GQA-7)
+    tasks/       project planning notes (e.g. the HS-2 stage-1 checklist)
     results/     result files behind every number in this README (no paths, no private identifiers)
     configs/     dataset revisions and the sha256 list of the raw files
-    docs/        PROVENANCE.md: number -> file table
+    docs/        PROVENANCE.md: number -> file table; RESEARCH.md; project journal under docs/architecture_discovery/,
+                 docs/architecture_research_v2/ and related research folders
+
+Not published, by design (and excluded via `.gitignore`): `data/` (raw and tokenized corpora), `runs/` (run outputs),
+checkpoints (`*.pt`, `*.bin`, weights), caches, and any credentials or local configuration.
