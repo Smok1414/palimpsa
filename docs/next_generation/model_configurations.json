@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "architecture": "Palimpsa Cascade",
+  "status": "theoretical",
+  "convention": "Nominal stages refer to approximate non-embedding counts.",
+  "defaults": {
+    "vocab_size": 32000,
+    "train_context": 1024,
+    "max_context": 1024,
+    "projection_bias": false,
+    "tied_output_embedding": true,
+    "rope_base": 10000,
+    "rms_norm_eps": 0.000001,
+    "bridge_gain": 0.5,
+    "bridge_down_init_std": 0.02,
+    "bridge_up_init_std": 0,
+    "weight_init_std": 0.02,
+    "dropout": 0,
+    "eos_id": 0,
+    "ignore_index": -100,
+    "z_loss": 0.0001,
+    "boundary_policy": "isolate; EOS belongs to previous segment; mask EOS-to-next-segment targets",
+    "loss_reduction_chunk_rows": 128,
+    "adamw_betas": [
+      0.9,
+      0.95
+    ],
+    "adamw_eps": 1e-8,
+    "adamw_weight_decay": 0.1,
+    "gradient_clip": 1
+  },
+  "models": [
+    {
+      "stage": "10M",
+      "d_model": 384,
+      "n_layers": 6,
+      "n_heads": 6,
+      "n_kv_heads": 2,
+      "head_dim": 64,
+      "ffn_width_standard": 1024,
+      "ffn_width_cascade": 1008,
+      "cascade_layers_one_based": [
+        2,
+        4,
+        6
+      ],
+      "bridge_rank": 48,
+      "probe_heads": 2,
+      "refine_heads": 4,
+      "total_unique_parameters": 21730944,
+      "non_embedding_parameters": 9442944,
+      "embedding_parameters": 12288000,
+      "active_unique_parameters_full_vocab": 21730944,
+      "active_non_embedding_parameters": 9442944,
+      "linear_matrix_parameters_applied_per_position": 21725184,
+      "attention_matrices_per_layer_parameters": 393216,
+      "normalization_parameters_per_layer": 896,
+      "ffn_matrices_standard_parameters": 1179648,
+      "ffn_matrices_cascade_parameters": 1161216,
+      "bridge_parameters_per_cascade_layer": 18432,
+      "redistributed_ffn_parameters_total": 55296,
+      "strong_elementwise_gate_ffn_width": 896,
+      "strong_elementwise_gate_total_parameters": 21730944,
+      "geometry_matched_symA_total_parameters": 21745056,
+      "flops": {
+        "forward_per_position_mean_full_segment_L1024": 48173568,
+        "training_per_position_matmul_estimate_full_segment_L1024": 144520704,
+        "training_per_sequence_matmul_estimate_full_segment_L1024": 147989200896,
+        "prefill_final_logits_only_matmul_estimate_L1024": 24188485632,
+        "decode_matmul_at_inclusive_prefix_1024": 52887552,
+        "decode_matmul_at_inclusive_prefix_1": 43459584
+      },
+      "fp16_kv_bytes_per_request_per_token": 3072,
+      "fp16_kv_bytes_per_request_at_L1024": 3145728,
+      "cache_position_and_length_bytes_per_request": 16,
+      "extra_persistent_cascade_bytes": 0,
+      "resident_memory_bytes": {
+        "fp32_weights": 86923776,
+        "fp32_gradients": 86923776,
+        "fp32_adamw_moments": 173847552,
+        "steady_sum": 347695104,
+        "optional_full_fp16_autocast_copy_upper_inventory": 43461888,
+        "fp16_inference_weights": 43461888
+      },
+      "profiles": [
+        {
+          "batch": 2,
+          "activation_proxy_bytes": 250478592,
+          "explicit_segment_boolean_mask_bytes": 2097152,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 301989888,
+          "full_fp16_logits_and_gradient_bytes": 262144000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        },
+        {
+          "batch": 4,
+          "activation_proxy_bytes": 500957184,
+          "explicit_segment_boolean_mask_bytes": 4194304,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 603979776,
+          "full_fp16_logits_and_gradient_bytes": 524288000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        },
+        {
+          "batch": 16,
+          "activation_proxy_bytes": 2003828736,
+          "explicit_segment_boolean_mask_bytes": 16777216,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 2415919104,
+          "full_fp16_logits_and_gradient_bytes": 2097152000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        }
+      ],
+      "reserve": {
+        "pair_only_shared_channels": 384,
+        "paired_ffn_width": 1152,
+        "unpaired_ffn_width": 1024,
+        "total_unique_parameters": 21730944,
+        "non_embedding_parameters": 9442944,
+        "linear_matrix_applications_extra_parameters_per_token": 884736
+      },
+      "proposed_local_micro_batch": 2
+    },
+    {
+      "stage": "30M",
+      "d_model": 576,
+      "n_layers": 9,
+      "n_heads": 9,
+      "n_kv_heads": 3,
+      "head_dim": 64,
+      "ffn_width_standard": 1536,
+      "ffn_width_cascade": 1512,
+      "cascade_layers_one_based": [
+        2,
+        4,
+        6,
+        8
+      ],
+      "bridge_rank": 72,
+      "probe_heads": 3,
+      "refine_heads": 6,
+      "total_unique_parameters": 50294592,
+      "non_embedding_parameters": 31862592,
+      "embedding_parameters": 18432000,
+      "active_unique_parameters_full_vocab": 50294592,
+      "active_non_embedding_parameters": 31862592,
+      "linear_matrix_parameters_applied_per_position": 50282496,
+      "attention_matrices_per_layer_parameters": 884736,
+      "normalization_parameters_per_layer": 1280,
+      "ffn_matrices_standard_parameters": 2654208,
+      "ffn_matrices_cascade_parameters": 2612736,
+      "bridge_parameters_per_cascade_layer": 41472,
+      "redistributed_ffn_parameters_total": 165888,
+      "strong_elementwise_gate_ffn_width": 1344,
+      "strong_elementwise_gate_total_parameters": 50294592,
+      "geometry_matched_symA_total_parameters": 50341896,
+      "flops": {
+        "forward_per_position_mean_full_segment_L1024": 111192192,
+        "training_per_position_matmul_estimate_full_segment_L1024": 333576576,
+        "training_per_sequence_matmul_estimate_full_segment_L1024": 341582413824,
+        "prefill_final_logits_only_matmul_estimate_L1024": 76148932608,
+        "decode_matmul_at_inclusive_prefix_1024": 121798656,
+        "decode_matmul_at_inclusive_prefix_1": 100585728
+      },
+      "fp16_kv_bytes_per_request_per_token": 6912,
+      "fp16_kv_bytes_per_request_at_L1024": 7077888,
+      "cache_position_and_length_bytes_per_request": 16,
+      "extra_persistent_cascade_bytes": 0,
+      "resident_memory_bytes": {
+        "fp32_weights": 201178368,
+        "fp32_gradients": 201178368,
+        "fp32_adamw_moments": 402356736,
+        "steady_sum": 804713472,
+        "optional_full_fp16_autocast_copy_upper_inventory": 100589184,
+        "fp16_inference_weights": 100589184
+      },
+      "profiles": [
+        {
+          "batch": 1,
+          "activation_proxy_bytes": 276504576,
+          "explicit_segment_boolean_mask_bytes": 1048576,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 339738624,
+          "full_fp16_logits_and_gradient_bytes": 131072000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        },
+        {
+          "batch": 4,
+          "activation_proxy_bytes": 1106018304,
+          "explicit_segment_boolean_mask_bytes": 4194304,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 1358954496,
+          "full_fp16_logits_and_gradient_bytes": 524288000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        },
+        {
+          "batch": 16,
+          "activation_proxy_bytes": 4424073216,
+          "explicit_segment_boolean_mask_bytes": 16777216,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 5435817984,
+          "full_fp16_logits_and_gradient_bytes": 2097152000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        }
+      ],
+      "reserve": {
+        "pair_only_shared_channels": 576,
+        "paired_ffn_width": 1728,
+        "unpaired_ffn_width": 1536,
+        "total_unique_parameters": 50294592,
+        "non_embedding_parameters": 31862592,
+        "linear_matrix_applications_extra_parameters_per_token": 2654208
+      },
+      "proposed_local_micro_batch": 1
+    },
+    {
+      "stage": "100M",
+      "d_model": 960,
+      "n_layers": 10,
+      "n_heads": 15,
+      "n_kv_heads": 5,
+      "head_dim": 64,
+      "ffn_width_standard": 2560,
+      "ffn_width_cascade": 2520,
+      "cascade_layers_one_based": [
+        2,
+        4,
+        6,
+        8,
+        10
+      ],
+      "bridge_rank": 120,
+      "probe_heads": 5,
+      "refine_heads": 10,
+      "total_unique_parameters": 129045440,
+      "non_embedding_parameters": 98325440,
+      "embedding_parameters": 30720000,
+      "active_unique_parameters_full_vocab": 129045440,
+      "active_non_embedding_parameters": 98325440,
+      "linear_matrix_parameters_applied_per_position": 129024000,
+      "attention_matrices_per_layer_parameters": 2457600,
+      "normalization_parameters_per_layer": 2048,
+      "ffn_matrices_standard_parameters": 7372800,
+      "ffn_matrices_cascade_parameters": 7257600,
+      "bridge_parameters_per_cascade_layer": 115200,
+      "redistributed_ffn_parameters_total": 576000,
+      "strong_elementwise_gate_ffn_width": 2240,
+      "strong_elementwise_gate_total_parameters": 129045440,
+      "geometry_matched_symA_total_parameters": 129190640,
+      "flops": {
+        "forward_per_position_mean_full_segment_L1024": 277728000,
+        "training_per_position_matmul_estimate_full_segment_L1024": 833184000,
+        "training_per_sequence_matmul_estimate_full_segment_L1024": 853180416000,
+        "prefill_final_logits_only_matmul_estimate_L1024": 221540352000,
+        "decode_matmul_at_inclusive_prefix_1024": 297369600,
+        "decode_matmul_at_inclusive_prefix_1": 258086400
+      },
+      "fp16_kv_bytes_per_request_per_token": 12800,
+      "fp16_kv_bytes_per_request_at_L1024": 13107200,
+      "cache_position_and_length_bytes_per_request": 16,
+      "extra_persistent_cascade_bytes": 0,
+      "resident_memory_bytes": {
+        "fp32_weights": 516181760,
+        "fp32_gradients": 516181760,
+        "fp32_adamw_moments": 1032363520,
+        "steady_sum": 2064727040,
+        "optional_full_fp16_autocast_copy_upper_inventory": 258090880,
+        "fp16_inference_weights": 258090880
+      },
+      "profiles": [
+        {
+          "batch": 1,
+          "activation_proxy_bytes": 516587520,
+          "explicit_segment_boolean_mask_bytes": 1048576,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 629145600,
+          "full_fp16_logits_and_gradient_bytes": 131072000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        },
+        {
+          "batch": 4,
+          "activation_proxy_bytes": 2066350080,
+          "explicit_segment_boolean_mask_bytes": 4194304,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 2516582400,
+          "full_fp16_logits_and_gradient_bytes": 524288000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        },
+        {
+          "batch": 16,
+          "activation_proxy_bytes": 8265400320,
+          "explicit_segment_boolean_mask_bytes": 16777216,
+          "materialized_fallback_one_fp32_plane_all_layers_bytes": 10066329600,
+          "full_fp16_logits_and_gradient_bytes": 2097152000,
+          "one_fp32_reduction_chunk_bytes": 16384000
+        }
+      ],
+      "reserve": {
+        "pair_only_shared_channels": 960,
+        "paired_ffn_width": 2880,
+        "unpaired_ffn_width": 2560,
+        "total_unique_parameters": 129045440,
+        "non_embedding_parameters": 98325440,
+        "linear_matrix_applications_extra_parameters_per_token": 9216000
+      },
+      "proposed_local_micro_batch": 1
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "status": "proposed; requires separate approval per Kaggle session",
+  "stage": "30M",
+  "variant": "base",
+  "model": {
+    "d_model": 576,
+    "n_layers": 9,
+    "n_heads": 9,
+    "n_kv_heads": 3,
+    "head_dim": 64,
+    "d_ff": 1536,
+    "vocab": 32000,
+    "rope_base": 10000,
+    "norm_eps": 0.000001,
+    "qk_norm": true,
+    "residual": "prenorm",
+    "attn_gate": "none",
+    "attn_impl": "sdpa",
+    "init_std": 0.02,
+    "non_embedding_parameters": 31862592,
+    "total_parameters": 50294592
+  },
+  "training": {
+    "dtype": "FP16 autocast, FP32 model parameters and GradScaler",
+    "seq_len": 1024,
+    "micro_batch": 16,
+    "global_batch_tokens": 32768,
+    "gradient_accumulation": 2,
+    "seed": 1,
+    "warmup_steps": 200,
+    "optimizer": "AdamW",
+    "betas": [0.9, 0.95],
+    "eps": 1e-8,
+    "weight_decay": 0.1,
+    "grad_clip": 1.0,
+    "z_loss": 0.0001,
+    "tokenizer_sha256": "cbc1e52e96a180103432fa174ba10965cdf2cdcd0d9862c8adaf0f61f4c5870a",
+    "domain_mix": {"web": 0.6, "code": 0.25, "math": 0.15}
+  },
+  "lr_pilot": {
+    "lr_peaks": [0.002, 0.003],
+    "steps": 2048,
+    "presented_targets": 67108864,
+    "decay_start": 1740,
+    "eval_every": 250,
+    "worker_cap_minutes": 90,
+    "proposed_session_cap_hours": 1.75
+  },
+  "main": {
+    "lr_peak": null,
+    "lr_source": "selected by LR pilot",
+    "steps": 48828,
+    "presented_targets": 1599995904,
+    "decay_start": 41503,
+    "chunk_end_steps": [16276, 32552, 48828],
+    "retained_steps": [11284, 13276, 20751, 24414, 41503],
+    "eval_every": 500,
+    "eval_windows_per_domain": 200,
+    "checkpoint_minutes": 30,
+    "worker_cap_minutes": 570,
+    "proposed_session_cap_hours": 10
+  }
+}

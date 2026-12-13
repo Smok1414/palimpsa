@@ -19,6 +19,8 @@ Sessions:
          resumes the carried S_long_a/ckpt.pt and stops cleanly once GPU0 is done), then gate G2b.
   s2-3a  split S2-3 (chosen 2026-11-22): A1_fox on GPU0 || A3_ell_rope on GPU1, then gate G2b.
   s2-3b  A2_symA_rope on GPU0 || S_long_b on GPU1 (stops once A2 is done); G2b again with A2 - SymA.
+  s2-4   B_long_b on GPU0 || S_long_b (rest, from its own S2-3b checkpoint) -> S_d870 -> B_d870 on GPU1 (B_d870 waits
+         for B_long_b/stable_step11283.pt), then gate G2c (r10 = delta(D/N 60) / delta(D/N 20)).
 
 Usage: python -u scripts/kaggle_s2.py --session s2-1 --max-hours 4 [--work /kaggle/working] [--dry-run]
        python -u scripts/kaggle_s2.py --session s2-2 --max-hours 5.2 --lr-base 3e-3 --lr-symA 3e-3
@@ -48,8 +50,17 @@ from plan_s2 import WARMUP, plan  # noqa: E402
 CHAIN = "palimpsa_chain.json"
 SPEED30_STEPS = 20
 # Checkpoints that later sessions resume from; each version copies them forward (verified) when its input has them:
-# B_long_a/S_long_a (S2-2) feed B_long_b in S2-4 and S_long_b in S2-3; S_long_b (S2-3) feeds S2-4.
-CARRY_PT = ("s2/B_long_a/ckpt.pt", "s2/S_long_a/ckpt.pt", "s2/S_long_b/ckpt.pt", "s2/S_long_b/stable_step11283.pt")
+# B_long_a/S_long_a (S2-2) feed B_long_b in S2-4 and S_long_b in S2-3; S_long_b (S2-3) feeds S2-4; B_long_b (S2-4)
+# is listed so that a follow-up session can finish it if S2-4 ends early.
+CARRY_PT = ("s2/B_long_a/ckpt.pt", "s2/S_long_a/ckpt.pt", "s2/S_long_b/ckpt.pt", "s2/S_long_b/stable_step11283.pt",
+            "s2/B_long_b/ckpt.pt", "s2/B_long_b/stable_step11283.pt")
+# Dry run: the stable points 5642 / 11283 become steps 4 / 6 of the tiny 8-step runs (same order, same roles).
+DRY_STABLE = {"5642": "4", "11283": "6"}
+SPIKE_STEP = 11989  # largest loss spike of S_long_b in S2-3b; B_long_b sees the same batch in S2-4
+
+
+def dry_name(path: str) -> str:
+    return re.sub(r"stable_step(\d+)", lambda m: f"stable_step{DRY_STABLE.get(m.group(1), '4')}", path)
 
 
 def sha256_of(path: Path) -> str:
@@ -290,15 +301,73 @@ def gate_g2b(base: dict, sym: dict, a1: dict, a3: dict, steps: int, a2: dict | N
     return out
 
 
+def final_ok(r: dict | None, steps: int | None) -> bool:
+    ev = (r or {}).get("final_eval") or {}
+    return (r or {}).get("final_eval_step") == steps and all(
+        isinstance(ev.get(k), (int, float)) and math.isfinite(ev[k]) for k in ("web", "code", "math", "macro"))
+
+
+def gate_g2c(base: dict, sym: dict, delta20: dict | None, steps: int, base40: dict | None = None,
+             sym40: dict | None = None, steps40: int | None = None) -> dict:
+    """Approved G2c (after S2-4): STOP if r10 = delta_macro(D/N 60) / delta_macro(D/N 20) < 0.4, or any domain has
+    delta(D/N 60) > +0.010; delta = SymA - Base after decay, delta(D/N 20) from G2a. Reported for information:
+    delta(D/N 40) from the 0.87B branches, and the 10M part of the G3 criterion e (r10 >= 0.5, delta60 <= -0.010)."""
+    for name, r in (("Base", base), ("SymA", sym)):
+        if not final_ok(r, steps):
+            return {"verdict": None, "reason": f"{name} has no finite final eval at step {steps}"}
+    d20 = (delta20 or {}).get("macro")
+    if not isinstance(d20, (int, float)) or not math.isfinite(d20) or d20 >= 0:
+        return {"verdict": None, "reason": f"no negative delta_macro at D/N = 20 to compare with: {d20}"}
+    keys = ("macro", "web", "code", "math")
+    d60 = {k: sym["final_eval"][k] - base["final_eval"][k] for k in keys}
+    r10 = d60["macro"] / d20
+    stop = [f"r10 {r10:.3f} < 0.4"] if r10 < 0.4 else []
+    stop += [f"{d} delta60 {d60[d]:+.4f} > +0.010" for d in ("web", "code", "math") if d60[d] > 0.010]
+    out = {"delta60": d60, "delta20": delta20, "r10": r10, "base60": base["final_eval"], "symA60": sym["final_eval"],
+           "verdict": "STOP" if stop else "continue", "stop_reasons": stop,
+           "g3_e_10m_part": r10 >= 0.5 and d60["macro"] <= -0.010}
+    if final_ok(base40, steps40) and final_ok(sym40, steps40):
+        out["delta40"] = {k: sym40["final_eval"][k] - base40["final_eval"][k] for k in keys}
+        out["r40"] = out["delta40"]["macro"] / d20
+    return out
+
+
+def loss_at_step(rows: list[dict], step: int, half: int = 100) -> dict | None:
+    """Logged loss at `step` against the median of the logged losses within +-`half` steps (the step excluded)."""
+    train = {r["step"]: r["loss"] for r in rows if "tok_s" in r}
+    if step not in train:
+        return None
+    near = sorted(v for s, v in train.items() if abs(s - step) <= half and s != step)
+    med = near[len(near) // 2] if near else None
+    return {"step": step, "loss": train[step], "median_pm": med,
+            "excess_over_median": round(train[step] - med, 4) if med is not None else None}
+
+
+def ckpt_step(path: Path) -> dict:
+    """Step and size of a checkpoint (loaded on CPU with weights_only=True; our checkpoints hold tensors and plain
+    values only)."""
+    if not path.exists():
+        return {"path": str(path), "exists": False}
+    import torch
+
+    try:
+        ck = torch.load(path, map_location="cpu", weights_only=True)
+        return {"path": str(path), "exists": True, "bytes": path.stat().st_size, "step": ck["step"],
+                "variant": ck["config"].get("variant")}
+    except Exception as exc:
+        return {"path": str(path), "exists": True, "error": repr(exc)[:300]}
+
+
 class Runner:
     def __init__(self, args, status: Status, data_root: str):
         self.args, self.status, self.data_root = args, status, data_root
         self.deadline = time.time() + args.max_hours * 3600
         self.out = Path(args.work) / "s2"
         self.out.mkdir(parents=True, exist_ok=True)
+        self.wait_for: dict[str, str] = {}  # run id -> run id on the other GPU that writes its --resume checkpoint
 
     def shrink(self, argv: list[str]) -> list[str]:
-        """Dry run: same structure, tiny 1M CPU runs."""
+        """Dry run: same structure, tiny 1M CPU runs (stable points 5642 / 11283 -> steps 4 / 6)."""
         a, small = list(argv), {"--stage": "1M", "--steps": "8", "--decay-start": "6", "--warmup": "2",
                                "--micro-batch": "2", "--global-batch-tokens": "256", "--eval-windows": "2"}
         for i, tok in enumerate(a[:-1]):
@@ -306,18 +375,39 @@ class Runner:
                 a[i + 1] = small[tok]
             elif tok == "--eval-every" and int(a[i + 1]) > 4:
                 a[i + 1] = "4"
-            elif tok in ("--stop-at", "--keep-steps"):
+            elif tok == "--stop-at":
                 a[i + 1] = "4"
+            elif tok == "--keep-steps":
+                a[i + 1] = ",".join(DRY_STABLE.get(s, "4") for s in a[i + 1].split(","))
             elif tok == "--resume":
-                a[i + 1] = re.sub(r"stable_step\d+", "stable_step4", a[i + 1])
+                a[i + 1] = dry_name(a[i + 1])
         return a + ["--seq-len", "64", "--device", "cpu"]
 
+    def await_resume(self, rid: str, path: Path, producer: str, gpu: int) -> bool:
+        """Wait until `path` exists (train.py writes checkpoints atomically: temp file, then rename), the producer run
+        has ended, or less than 10 min of the session are left. Returns whether the file exists."""
+        if path.exists():
+            return True
+        self.status.run(rid, state="waiting", waiting_for=str(path), gpu=gpu)
+        self.status.event(f"{rid}: waiting for {path.name} from {producer}")
+        poll = 1 if self.args.dry_run else 30
+        while not path.exists() and time.time() < self.deadline - 600:
+            state = self.status.data["runs"].get(producer, {}).get("state")
+            if state is not None and state not in ("running", "waiting"):
+                break  # the producer ended without writing it (or was skipped)
+            time.sleep(poll)
+        found = path.exists()
+        self.status.event(f"{rid}: {path.name} {'found' if found else 'still missing'}")
+        return found
+
     def train(self, rid: str, argv: list[str], gpu: int) -> int:
+        argv = self.shrink(argv) if self.args.dry_run else argv
+        if rid in self.wait_for and "--resume" in argv:
+            self.await_resume(rid, Path(argv[argv.index("--resume") + 1]), self.wait_for[rid], gpu)
         left_min = (self.deadline - time.time()) / 60 - 8  # margin for the last eval and checkpoint
         if left_min < 2:
             self.status.run(rid, state="skipped: session time", gpu=gpu)
             return -1
-        argv = self.shrink(argv) if self.args.dry_run else argv
         if "--resume" in argv and not Path(argv[argv.index("--resume") + 1]).exists():
             self.status.run(rid, state="skipped: resume checkpoint missing", gpu=gpu)
             self.status.event(f"{rid}: skipped, {argv[argv.index('--resume') + 1]} does not exist")
@@ -327,6 +417,9 @@ class Runner:
         log = self.out / f"{rid}.log"
         env = {**os.environ, "CUDA_VISIBLE_DEVICES": str(gpu),
                "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
+        if "--max-minutes" in argv:  # a run's own limit (cloud speed probes) counts if it is the smaller one
+            i = argv.index("--max-minutes")
+            left_min, argv = min(left_min, float(argv[i + 1])), argv[:i] + argv[i + 2:]
         cmd = [sys.executable, "-u", "-m", "palimpsa.train", *argv, "--max-minutes", f"{left_min:.1f}"]
         self.status.run(rid, state="running", gpu=gpu, started=now(), log=str(log.relative_to(self.args.work)),
                         cmd=" ".join(cmd[3:]))
@@ -538,6 +631,71 @@ def _s2_3_part(runner: Runner, status: Status, summary: dict, gpu0: list[str], g
                  f"A3-Base={summary['g2b'].get('A3_minus_base')}")
 
 
+def s2_4_runs(lrs: dict[str, str]) -> dict:
+    """The S2-4 runs from the plan, with the LRs filled in and S_long_b resuming its own S2-3b checkpoint."""
+    runs = {r.rid: r for r in plan()}
+    for r in runs.values():
+        r.lr = lrs.get(r.lr, r.lr)
+    runs["S_long_b"].resume = "runs/s2/S_long_b/ckpt.pt"  # continue the S2-3b part; S_long_a would redo 5642 -> 12575
+    return runs
+
+
+S2_4_QUEUES = {0: ["B_long_b"], 1: ["S_long_b", "S_d870", "B_d870"]}
+S2_4_WAIT = {"B_d870": "B_long_b"}  # B_d870 resumes B_long_b/stable_step11283.pt, written on GPU0 in this session
+
+
+def session_s2_4(runner: Runner, status: Status, summary: dict) -> None:
+    """S2-4 (plan unchanged): GPU0 B_long_b (resumes the carried B_long_a/ckpt.pt at 5642, runs to 19836 and keeps
+    stable_step11283) || GPU1 S_long_b rest (resumes its own carried S_long_b/ckpt.pt from S2-3b, not S_long_a) ->
+    S_d870 (from S_long_b/stable_step11283.pt) -> B_d870 (from B_long_b/stable_step11283.pt, written during this
+    session; B_d870 waits for it). Then gate G2c and the loss at SPIKE_STEP in both long runs."""
+    args, out = runner.args, runner.out
+    if not (args.lr_base and args.lr_symA):
+        raise ValueError("s2-4 needs --lr-base and --lr-symA")
+    lrs = {"eta_B": args.lr_base, "eta_S": args.lr_symA}
+    summary["lr"] = {"Base": args.lr_base, "SymA": args.lr_symA}
+    prev = Path(args.work) / "summary_s2-2.json"
+    s22 = json.loads(prev.read_text(encoding="utf-8")) if prev.exists() else {}
+    summary["lr_matches_s2_2"] = s22.get("lr") == summary["lr"] if s22 else None
+    runs = s2_4_runs(lrs)
+    k1 = int(runs["B_long_a"].stop)
+    resume = {}
+    for rid in ("B_long_b", "S_long_b"):
+        a = runs[rid].argv(str(out))
+        resume[rid] = ckpt_step(Path(a[a.index("--resume") + 1]))
+    summary["resume_checkpoints"] = resume
+    status.event(f"resume checkpoints: {resume}")
+    s_step = resume["S_long_b"].get("step")
+    if not args.dry_run and isinstance(s_step, int) and s_step <= k1:
+        status.event(f"WARNING: S_long_b/ckpt.pt is at step {s_step}, not past {k1}: S2-3b's part is not in it")
+    n_gpu = preflight(runner, status, summary)
+
+    def job(rid):
+        return (rid, runs[rid].argv(str(out), runner.data_root), None)
+
+    queues = {gpu: [job(rid) for rid in ids] for gpu, ids in S2_4_QUEUES.items()}
+    runner.wait_for.update(S2_4_WAIT)
+    if n_gpu < 2 and not args.dry_run:
+        status.event("fewer than 2 GPUs: both queues run one after the other on GPU0")
+        queues = {0: queues[0] + queues[1]}
+    runner.run_queues(queues)
+    summary["runs"] = {}
+    for rid in ("B_long_b", "S_long_b", "S_d870", "B_d870"):
+        if (out / rid).exists():
+            summary["runs"][rid] = run_summary(out / rid, WARMUP)
+            summary["runs"][rid].update(
+                {k: status.data["runs"].get(rid, {}).get(k) for k in ("state", "rc", "seconds", "gpu")})
+    summary["spike_step"] = {rid: loss_at_step(read_rows(out / rid / "metrics.jsonl"), SPIKE_STEP)
+                             for rid in ("B_long_b", "S_long_b")}
+    have = summary["runs"]
+    steps60 = 8 if args.dry_run else runs["B_long_b"].steps
+    steps40 = 8 if args.dry_run else runs["B_d870"].steps
+    summary["g2c"] = gate_g2c(have.get("B_long_b", {}), have.get("S_long_b", {}), s22.get("g2a", {}).get("delta"),
+                              steps60, have.get("B_d870"), have.get("S_d870"), steps40)
+    status.event(f"G2c: {summary['g2c'].get('verdict')} r10={summary['g2c'].get('r10')} "
+                 f"delta60={summary['g2c'].get('delta60')} {summary['g2c'].get('reason', '')}")
+
+
 def session_probe(runner: Runner, status: Status, summary: dict) -> None:
     probe = Path(runner.args.work) / "probe"
     probe.mkdir(exist_ok=True)
@@ -559,7 +717,7 @@ def session_probe(runner: Runner, status: Status, summary: dict) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--session", required=True, choices=["probe", "s2-1", "s2-2", "s2-3", "s2-3a", "s2-3b"])
+    ap.add_argument("--session", required=True, choices=["probe", "s2-1", "s2-2", "s2-3", "s2-3a", "s2-3b", "s2-4"])
     ap.add_argument("--max-hours", type=float, required=True)
     ap.add_argument("--lr-base", default="", help="s2-2: Base LR chosen after S2-1")
     ap.add_argument("--lr-symA", default="", help="s2-2: SymA LR chosen after S2-1")
@@ -577,7 +735,8 @@ def main() -> None:
         info, prev, prev_checks = chain_in(Path(args.input), status)
         summary["chain_in"] = info
         if prev is not None:
-            copied, pts = carry(prev, work, status, prev_checks=prev_checks)
+            keep = tuple(dry_name(p) for p in CARRY_PT) if args.dry_run else CARRY_PT
+            copied, pts = carry(prev, work, status, keep_pt=keep, prev_checks=prev_checks)
             summary["carried"], summary["carried_pt"] = len(copied), pts
         from palimpsa.loader import find_data_root
 
@@ -590,7 +749,7 @@ def main() -> None:
         status.event(f"data root: {summary['data_root']}")
         runner = Runner(args, status, data_root)
         sessions = {"probe": session_probe, "s2-1": session_s2_1, "s2-2": session_s2_2, "s2-3": session_s2_3,
-                    "s2-3a": session_s2_3a, "s2-3b": session_s2_3b}
+                    "s2-3a": session_s2_3a, "s2-3b": session_s2_3b, "s2-4": session_s2_4}
         sessions[args.session](runner, status, summary)
         status.data["state"] = "done"
     except BaseException as exc:  # never propagate: the version must finish and keep its output

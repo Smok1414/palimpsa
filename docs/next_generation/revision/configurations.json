@@ -1,0 +1,156 @@
+{
+  "version": 2,
+  "date": "2026-11-30",
+  "scope": "10M decoder geometry; no 30M or 100M commitment",
+  "defaults": {
+    "vocab_size": 32000,
+    "d_model": 384,
+    "n_heads": 6,
+    "n_kv_heads": 2,
+    "head_dim": 64,
+    "sequence_length": 1024,
+    "tied_embeddings": true,
+    "rope_base": 10000,
+    "rms_norm_eps": 0.000001,
+    "qk_norm": true,
+    "linear_bias": false,
+    "attention_dropout": 0,
+    "boundary_policy": "legacy packed stream with causal attention across EOS",
+    "train_objective": {
+      "z_loss": 0.0001
+    },
+    "comparison_status": "prospective"
+  },
+  "bridge_defaults": {
+    "probe_heads_per_group": 1,
+    "recipient_heads_per_group": 2,
+    "down_init_std": 0.02,
+    "up_init": "zeros",
+    "tanh_scale": 0.5,
+    "query_correction": "relative to query norm with unit-ball division by sqrt(head_dim), then norm restoration",
+    "cache_extra_bytes": 0,
+    "numerics": "FP32 bridge path with FP64 reference"
+  },
+  "profiles": {
+    "proposed_contexts": [
+      128,
+      512,
+      1024
+    ],
+    "decode_request_batch_sizes": [
+      1,
+      4
+    ],
+    "reference_compute_context": 1024
+  },
+  "schedule_proposal": {
+    "slots_per_optimizer_update": 32768,
+    "technical_update_checkpoints": [
+      512,
+      2048
+    ],
+    "target_screen_updates": 13276,
+    "fixed_warmup_updates": 200,
+    "decay_fraction": 0.15,
+    "optimizer": "AdamW",
+    "adam_betas": [
+      0.9,
+      0.95
+    ],
+    "adam_epsilon": 1e-8,
+    "matrix_weight_decay": 0.1,
+    "global_gradient_norm_clip": 1,
+    "peak_learning_rate_first_paired_trial": 0.003,
+    "independent_candidate_learning_rate_if_needed": 0.0015
+  },
+  "arms": [
+    {
+      "id": "base",
+      "role": "primary reference",
+      "n_layers": 6,
+      "d_ff": 1024,
+      "parameter_count": 21730944,
+      "non_embedding_parameter_count": 9442944,
+      "matrices_executed_per_scored_position": 21725184,
+      "matrix_train_flops_per_full_segment_slot": 144520704,
+      "matrix_forward_flops_per_full_segment_slot": 48173568,
+      "matrix_prefill_flops_final_logits_only": 24188485632,
+      "matrix_decode_flops_at_max_context": 52887552,
+      "fp16_kv_bytes_at_max_context": 3145728,
+      "fp32_parameter_gradient_adam_bytes": 347695104,
+      "dependent_attention_calls": 6
+    },
+    {
+      "id": "gqa_7",
+      "role": "first challenger",
+      "n_layers": 7,
+      "d_ff": 832,
+      "parameter_count": 21756416,
+      "non_embedding_parameter_count": 9468416,
+      "matrices_executed_per_scored_position": 21749760,
+      "matrix_train_flops_per_full_segment_slot": 147029760,
+      "matrix_forward_flops_per_full_segment_slot": 49009920,
+      "matrix_prefill_flops_final_logits_only": 25044910080,
+      "matrix_decode_flops_at_max_context": 54509568,
+      "fp16_kv_bytes_at_max_context": 3670016,
+      "fp32_parameter_gradient_adam_bytes": 348102656,
+      "dependent_attention_calls": 7
+    },
+    {
+      "id": "readout_bridge",
+      "role": "conditional one-phase control",
+      "n_layers": 6,
+      "d_ff": 1024,
+      "mode": "post_attention",
+      "bridge_layer_one_based": 5,
+      "bridge_ffn_width": 1008,
+      "bridge_rank": 48,
+      "parameter_count": 21730944,
+      "non_embedding_parameter_count": 9442944,
+      "matrices_executed_per_scored_position": 21725184,
+      "matrix_train_flops_per_full_segment_slot": 144520704,
+      "matrix_forward_flops_per_full_segment_slot": 48173568,
+      "matrix_prefill_flops_final_logits_only": 24188485632,
+      "matrix_decode_flops_at_max_context": 52887552,
+      "fp16_kv_bytes_at_max_context": 3145728,
+      "fp32_parameter_gradient_adam_bytes": 347695104,
+      "dependent_attention_calls": 6
+    },
+    {
+      "id": "cascade_direction",
+      "role": "conditional one-block Cascade",
+      "n_layers": 6,
+      "d_ff": 1024,
+      "mode": "norm_preserving_query",
+      "bridge_layer_one_based": 5,
+      "bridge_ffn_width": 1008,
+      "bridge_rank": 48,
+      "parameter_count": 21730944,
+      "non_embedding_parameter_count": 9442944,
+      "matrices_executed_per_scored_position": 21725184,
+      "matrix_train_flops_per_full_segment_slot": 144520704,
+      "matrix_forward_flops_per_full_segment_slot": 48173568,
+      "matrix_prefill_flops_final_logits_only": 24188485632,
+      "matrix_decode_flops_at_max_context": 52887552,
+      "fp16_kv_bytes_at_max_context": 3145728,
+      "fp32_parameter_gradient_adam_bytes": 347695104,
+      "dependent_attention_calls": 7
+    },
+    {
+      "id": "gqa_9",
+      "role": "analytic or profiling reference for original three-bridge Cascade",
+      "n_layers": 9,
+      "d_ff": 568,
+      "parameter_count": 21724416,
+      "non_embedding_parameter_count": 9436416,
+      "matrices_executed_per_scored_position": 21715968,
+      "matrix_train_flops_per_full_segment_slot": 151550208,
+      "matrix_forward_flops_per_full_segment_slot": 50516736,
+      "matrix_prefill_flops_final_logits_only": 26587889664,
+      "matrix_decode_flops_at_max_context": 57587712,
+      "fp16_kv_bytes_at_max_context": 4718592,
+      "fp32_parameter_gradient_adam_bytes": 347590656,
+      "dependent_attention_calls": 9
+    }
+  ]
+}

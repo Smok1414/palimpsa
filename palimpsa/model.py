@@ -8,17 +8,19 @@ fox      |   -  |     yes      |      -      | SDPA + SymBias
 symA_rope|  yes |     yes      |     yes     | SDPA + SymBias
 ell_rope |  yes |      -       |     yes     | SDPA + SymBias
 ell_nope |   -  |      -       |     yes     | SDPA + SymBias (optional ablation)
+ow_signed / ow_symmetric | RoPE GQA anchors alternate with signed / symmetric ordered windows
 """
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import torch
 import torch.nn.functional as F
 from torch import nn
 
 from .symbolic import N_BUCKETS, N_MATCH, SymIndex, attend, match_index, match_len, sym_bias
+from .ordered_windows import OrderedWindow
 
 VARIANTS = {  # name: (rope, forget, ell)
     "base": (True, False, False),
@@ -28,9 +30,14 @@ VARIANTS = {  # name: (rope, forget, ell)
     "symA_rope": (True, True, True),
     "ell_rope": (True, False, True),
     "ell_nope": (False, False, True),
+    "ow_signed": (True, False, False),
+    "ow_symmetric": (True, False, False),
 }
 
 LADDER = {"1M": (192, 3), "10M": (384, 6), "30M": (576, 9), "100M": (768, 12)}  # (d_model, n_layers)
+GQA7_STAGE = "gqa-7"
+OW_VARIANTS = {"ow_signed": -1, "ow_symmetric": 1}
+OW_FFN = {"10M": (1120, 1120, 1088), "30M": (1664,) * 4, "100M": (2784, 2784, 2784, 2752, 2752)}
 
 
 @dataclass
@@ -55,6 +62,9 @@ class Config:
     gr_branches: int = 4
     gr_rank: int = 0  # 0 -> d_model // 8
     attn_gate: str = "none"  # "none", "elementwise" or "headwise" sigmoid gate on the SDPA output (candidate A5)
+    ell_scale: float = 1.0  # diagnostic only: scales the ℓ-table bias, 1 = trained model, 0 = ℓ channel off
+    ow_ffn: tuple[int, ...] = ()
+    ow_window: int = 128
 
     def __post_init__(self):
         if self.variant not in VARIANTS:
@@ -69,6 +79,20 @@ class Config:
             raise ValueError("n_heads must be a multiple of n_kv_heads")
         if self.use_rope and self.head_dim % 2:
             raise ValueError("RoPE needs an even head_dim")
+        self.ow_ffn = tuple(self.ow_ffn)
+        if self.variant in OW_VARIANTS:
+            if (self.residual, self.attn_gate, self.qk_norm) != ("prenorm", "none", True):
+                raise ValueError("Ordered Windows requires plain pre-norm GQA anchors")
+            if self.d_model != 3 * self.n_kv_heads * self.head_dim or self.n_heads != 3 * self.n_kv_heads:
+                raise ValueError("Ordered Windows requires query width d and three queries per KV head")
+            if (self.n_layers < 2 or len(self.ow_ffn) != self.n_layers // 2
+                    or min(self.ow_ffn) < 1 or not 1 <= self.ow_window <= 1024):
+                raise ValueError("invalid ordered window widths or layer map")
+
+    @property
+    def supports_cache(self) -> bool:
+        return (self.variant == "base" or self.variant in OW_VARIANTS) and (
+            self.residual, self.attn_gate, self.attn_impl) == ("prenorm", "none", "sdpa")
 
     @property
     def use_rope(self) -> bool:
@@ -110,6 +134,14 @@ def ladder_config(stage: str, variant: str, residual: str = "prenorm", attn_gate
     residual="gr" (candidate A4) and attn_gate != "none" (candidate A5) shrink d_ff (to a multiple of 32) so the
     model keeps the parameter count of the plain pre-norm one.
     """
+    if variant in OW_VARIANTS or stage == "ow-100M":
+        return ordered_windows_config("100M" if stage == "ow-100M" else stage, variant, residual,
+                                      attn_gate, **overrides)
+    if stage == GQA7_STAGE:
+        if (variant, residual, attn_gate) != ("base", "prenorm", "none"):
+            raise ValueError("gqa-7 requires plain pre-norm Base")
+        return Config(d_model=384, n_layers=7, n_heads=6, n_kv_heads=2,
+                      head_dim=64, d_ff=832, variant="base", **overrides)
     d_model, n_layers = LADDER[stage]
     n_heads = d_model // 64
     d_ff = 8 * d_model // 3
@@ -119,6 +151,17 @@ def ladder_config(stage: str, variant: str, residual: str = "prenorm", attn_gate
     d_ff -= 32 * round(extra / (3 * d_model * n_layers) / 32)
     return Config(d_model=d_model, n_layers=n_layers, n_heads=n_heads, n_kv_heads=n_heads // 3,
                   head_dim=64, d_ff=d_ff, variant=variant, residual=residual, attn_gate=attn_gate, **overrides)
+
+
+def ordered_windows_config(stage: str, variant: str, residual: str = "prenorm",
+                           attn_gate: str = "none", **overrides) -> Config:
+    """Research ladder with the explicit 100M trunk geometry."""
+    if stage not in OW_FFN or variant not in (*OW_VARIANTS, "base"):
+        raise ValueError("Ordered Windows grid requires 10M/30M/100M and base/ow_signed/ow_symmetric")
+    d, layers = (960, 10) if stage == "100M" else LADDER[stage]
+    return Config(d_model=d, n_layers=layers, n_heads=d // 64, n_kv_heads=d // 192,
+                  d_ff=8 * d // 3, variant=variant, residual=residual, attn_gate=attn_gate,
+                  ow_ffn=OW_FFN[stage] if variant in OW_VARIANTS else (), **overrides)
 
 
 class RMSNorm(nn.Module):
@@ -178,7 +221,7 @@ class Attention(nn.Module):
         gate_width = {"none": 0, "elementwise": n_h * h, "headwise": n_h}[cfg.attn_gate]
         self.wg = nn.Linear(d, gate_width, bias=False) if gate_width else None
 
-    def forward(self, a: torch.Tensor, ctx: BatchContext) -> torch.Tensor:
+    def project(self, a: torch.Tensor, ctx: BatchContext):
         cfg = self.cfg
         bsz, length, _ = a.shape
         n_h, n_kv, h = cfg.n_heads, cfg.n_kv_heads, cfg.head_dim
@@ -187,18 +230,27 @@ class Attention(nn.Module):
         v = self.wv(a).view(bsz, length, n_kv, h)
         if cfg.use_rope:
             q, k = apply_rope(q, *ctx.rope), apply_rope(k, *ctx.rope)
-        q, k, v = (t.transpose(1, 2) for t in (q, k, v))
-        q = q.contiguous()
-        if n_kv != n_h:
-            k = k.repeat_interleave(n_h // n_kv, dim=1)
-            v = v.repeat_interleave(n_h // n_kv, dim=1)
+        return q.transpose(1, 2).contiguous(), k.transpose(1, 2), v.transpose(1, 2)
+
+    def expand_kv(self, k: torch.Tensor, v: torch.Tensor):
+        groups = self.cfg.n_heads // self.cfg.n_kv_heads
+        return (k.repeat_interleave(groups, dim=1), v.repeat_interleave(groups, dim=1)) if groups != 1 else (k, v)
+
+    def forward(self, a: torch.Tensor, ctx: BatchContext) -> torch.Tensor:
+        cfg = self.cfg
+        bsz, length, _ = a.shape
+        n_h, h = cfg.n_heads, cfg.head_dim
+        q, k, v = self.project(a, ctx)
+        k, v = self.expand_kv(k, v)
         bias = None
         if self.wf is not None or self.b_free is not None:
             log_f = None
             if self.wf is not None:
                 gate = self.wf(a)
                 log_f = F.logsigmoid(gate.to(torch.promote_types(gate.dtype, torch.float32)))
-            table = None if self.b_free is None else F.pad(self.b_free, (1, 0))
+            table = None
+            if self.b_free is not None:
+                table = F.pad(self.b_free, (1, 0)) * cfg.ell_scale
             bias = sym_bias(log_f, table, ctx.sym, length, q.dtype)
         out = attend(q, k, v, bias, cfg.attn_impl).transpose(1, 2)  # (B, L, H, h)
         if self.wg is not None:  # sigmoid gate on the SDPA output, from the attention input (A5)
@@ -255,7 +307,7 @@ class GRWrite(nn.Module):
 
 
 class Block(nn.Module):
-    def __init__(self, cfg: Config):
+    def __init__(self, cfg: Config, ordered_ffn: int | None = None):
         super().__init__()
         self.gr = cfg.residual == "gr"
         if self.gr:
@@ -267,8 +319,12 @@ class Block(nn.Module):
         else:
             self.norm1 = RMSNorm(cfg.d_model, cfg.norm_eps)
             self.norm2 = RMSNorm(cfg.d_model, cfg.norm_eps)
-        self.attn = Attention(cfg)
-        self.mlp = MLP(cfg)
+        if ordered_ffn is None:
+            self.attn = Attention(cfg)
+            self.mlp = MLP(cfg)
+        else:
+            self.attn = OrderedWindow(cfg.d_model, cfg.d_model // 3, cfg.ow_window, OW_VARIANTS[cfg.variant])
+            self.mlp = MLP(replace(cfg, d_ff=ordered_ffn))
 
     def forward(self, x: torch.Tensor, ctx: BatchContext) -> torch.Tensor:
         if self.gr:  # x is the widened stream (B, L, n_r, d); GR replaces pre-norm
@@ -285,7 +341,9 @@ class PalimpsaLM(nn.Module):
         super().__init__()
         self.cfg = cfg
         self.embed = nn.Embedding(cfg.vocab, cfg.d_model)
-        self.blocks = nn.ModuleList(Block(cfg) for _ in range(cfg.n_layers))
+        self.blocks = nn.ModuleList(
+            Block(cfg, cfg.ow_ffn[i // 2] if cfg.variant in OW_VARIANTS and i % 2 else None)
+            for i in range(cfg.n_layers))
         if cfg.residual == "gr":  # final gated read replaces the final RMSNorm
             self.read_final = GRRead(cfg.d_model, cfg.gr_branches, cfg.gr_rank or cfg.d_model // 8, cfg.norm_eps)
         else:
@@ -317,6 +375,8 @@ class PalimpsaLM(nn.Module):
         last_only: logits of the last position only, (B, 1, V) (sampling: saves the B x L x V output)."""
         cfg = self.cfg
         _, length = idx.shape
+        if cfg.variant in OW_VARIANTS and not 1 <= length <= 1024:
+            raise ValueError("Ordered Windows context must be within [1, 1024]")
         rope = rope_cache(length, cfg.head_dim, cfg.rope_base, idx.device) if cfg.use_rope else None
         sym = None
         if cfg.use_ell:
@@ -331,6 +391,18 @@ class PalimpsaLM(nn.Module):
             x = block(x, ctx)
         out = self.read_final(x)[0] if cfg.residual == "gr" else self.norm_f(x)
         return F.linear(out[:, -1:] if last_only else out, self.embed.weight)
+
+    def prefill(self, idx: torch.Tensor, *, capacity: int = 1024, last_only: bool = True):
+        """Seed a request cache from a batch of unpadded, equal-length prompts."""
+        from .cached import prefill
+
+        return prefill(self, idx, capacity, last_only)
+
+    def decode(self, idx: torch.Tensor, cache):
+        """Append one or more accepted tokens and return logits for every appended position."""
+        from .cached import decode
+
+        return decode(self, idx, cache)
 
 
 class _ChunkedLMLoss(torch.autograd.Function):

@@ -2,7 +2,7 @@
 
 Checkpoints are loaded with weights_only=True (tensors and plain values only, no arbitrary pickle code). The prompt
 is preceded by EOS so it starts a new document, as in training; generation stops at the next EOS or --max-new.
-Sampling is palimpsa.sampling.generate (temperature, top-k, top-p, CTRL repetition penalty; no KV cache).
+Sampling supports temperature, top-k, top-p, the CTRL repetition penalty and optional cached generation.
 
 Usage:
   python scripts/generate.py --ckpt runs/local_10m/B_d435/ckpt.pt --ckpt runs/local_10m/S_d435/ckpt.pt \
@@ -30,7 +30,7 @@ def load_model(path: str, device: str) -> tuple[PalimpsaLM, dict]:
     model = PalimpsaLM(Config(**ck["config"]))
     model.load_state_dict(ck["model"])
     model.to(device).eval()
-    info = {"variant": ck["config"]["variant"], "step": ck["step"], "lr": ck["args"].get("lr"),
+    info = {"variant": ck["config"]["variant"], "step": ck["step"], "lr": ck.get("args", {}).get("lr"),
             "params": sum(p.numel() for p in model.parameters())}
     return model, info
 
@@ -42,6 +42,7 @@ def main() -> None:
     ap.add_argument("--interactive", action="store_true")
     ap.add_argument("--max-new", type=int, default=120)
     ap.add_argument("--context", type=int, default=1024)
+    ap.add_argument("--cached", action="store_true", help="use the cache for compatible Base and OW checkpoints")
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--top-k", type=int, default=50)
     ap.add_argument("--top-p", type=float, default=0.95)
@@ -56,7 +57,7 @@ def main() -> None:
     models = []
     for path in args.ckpt:
         model, info = load_model(path, args.device)
-        generate(model, [[1, 2, 3]], 4, temperature=0)  # warm-up: CUDA init and kernel selection stay out of tok/s
+        generate(model, [[1, 2, 3]], 4, temperature=0, use_cache=args.cached and model.cfg.supports_cache)
         print(f"loaded {path}: {info}", flush=True)
         models.append((f"{info['variant']}@{info['step']}", model))
 
@@ -66,7 +67,8 @@ def main() -> None:
         for name, model in models:
             t0 = time.time()
             new = generate(model, [ids], args.max_new, args.temperature, args.top_k, args.top_p,
-                           args.repetition_penalty, args.context, torch.Generator().manual_seed(args.seed))[0]
+                           args.repetition_penalty, args.context, torch.Generator().manual_seed(args.seed),
+                           use_cache=args.cached and model.cfg.supports_cache)[0]
             dt = time.time() - t0  # generate() returns Python lists, so the GPU work is finished here
             text = tok.decode(new, skip_special_tokens=False)
             print(f"--- {name} ({len(new)} tokens, {dt:.2f} s, {len(new) / max(dt, 1e-9):.1f} tok/s)\n{prompt}{text}",

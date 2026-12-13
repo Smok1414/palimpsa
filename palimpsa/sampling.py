@@ -1,7 +1,7 @@
 """Sampling from PalimpsaLM and repetition metrics for generated text.
 
 generate(): batched sampling for prompts of equal length. Each prompt is preceded by EOS so it starts a new
-document (as in training); no KV cache, every step re-runs the model on the last `context` tokens. Supports
+document (as in training). Optional caching uses the same cropped context. Supports
 temperature (0 = greedy), top-k, top-p and the CTRL repetition penalty (Keskar et al. 2019, as in HF transformers):
 the logit of every token already present in the prompt or the continuation is divided by the penalty if positive and
 multiplied by it if negative.
@@ -45,20 +45,30 @@ def _filter(logits: torch.Tensor, top_k: int, top_p: float) -> torch.Tensor:
 @torch.no_grad()
 def generate(model, prompts: list[list[int]], max_new: int, temperature: float = 0.8, top_k: int = 0,
              top_p: float = 1.0, repetition_penalty: float = 1.0, context: int = 1024,
-             generator: torch.Generator | None = None, amp: bool = True) -> list[list[int]]:
+             generator: torch.Generator | None = None, amp: bool = True,
+             use_cache: bool = False) -> list[list[int]]:
     """Continuations (token ids, cut at the first EOS) for equal-length prompts."""
     if len({len(p) for p in prompts}) != 1:
         raise ValueError("generate() needs prompts of equal length; group them by length")
+    if use_cache and not (getattr(model.cfg, "supports_cache", False) and 1 <= context <= 1024):
+        raise ValueError("cached sampling requires a supported model and context within [1, 1024]")
     device = next(model.parameters()).device
     vocab = model.cfg.vocab
     cur = torch.tensor([[EOS_ID] + p for p in prompts], device=device)
     seen = torch.zeros(len(prompts), vocab, dtype=torch.bool, device=device)
     seen.scatter_(1, cur[:, 1:], True)
     done = torch.zeros(len(prompts), dtype=torch.bool, device=device)
+    cache = None
     for _ in range(max_new):
         x = cur[:, -context:]
         with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=amp and device.type == "cuda"):
-            logits = model(x, _doc_ids(x), last_only=True)[:, -1].float()
+            if use_cache and cache is not None and cache.position < context:
+                logits = model.decode(cur[:, -1:], cache)
+            elif use_cache:
+                logits, cache = model.prefill(x, capacity=context)
+            else:
+                logits = model(x, _doc_ids(x), last_only=True)
+            logits = logits[:, -1].float()
         logits = apply_repetition_penalty(logits, seen, repetition_penalty)
         if temperature <= 0:
             nxt = logits.argmax(-1)

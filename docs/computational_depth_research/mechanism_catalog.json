@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "scope": "10–100M non-embedding causal LM, research only",
+  "source_index": "13_SOURCES.md",
+  "architecture_selected": false,
+  "mechanisms": [
+    {
+      "id": "fixed_depth_loop",
+      "family": "recurrent_depth",
+      "source_ids": [
+        1,
+        2,
+        3,
+        7,
+        8,
+        9
+      ],
+      "chapter": "03",
+      "parameters": "P = U P_block + K P_block + C P_block; executed = U + R K + C",
+      "information_flow": "S[r+1]=F(S[r],E,phase[r]); extra sequential blocks",
+      "kv": "One bank per executed temporal stage by default",
+      "negative_result_or_risk": "Cached depth must match the unrolled graph; no-grad prefix still costs forward.",
+      "rtx2050_t4": "FP16 ordinary PyTorch; profile serial overhead",
+      "control": "tied vs untied equal-work unroll, equal-stored dense",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "anchored_cross_loop_messages",
+      "family": "communication",
+      "source_ids": [],
+      "primary_url": "https://thinkingmachines.ai/news/inkling-2-mini/",
+      "chapter": "03",
+      "parameters": "scalar gates or 2 d r per low-rank message map",
+      "information_flow": "prelude and preceding round write -> current core",
+      "kv": "Separate temporal banks unless architecture shares explicitly",
+      "negative_result_or_risk": "Zero message may collapse recurrence to identical computation.",
+      "rtx2050_t4": "FP16 ordinary ops; not Inkling low-bit kernels",
+      "control": "sham message and same-compute state update",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "trajectory_conditioning",
+      "family": "recurrent_depth",
+      "source_ids": [
+        4
+      ],
+      "chapter": "03",
+      "parameters": "depends on positional and step-size modulation",
+      "information_flow": "time and step size condition transition; consistency uses extra routes",
+      "kv": "Per-round KV unless designed otherwise",
+      "negative_result_or_risk": "Training consistency target can dominate overhead.",
+      "rtx2050_t4": "CPU reference and fixed unroll feasible",
+      "control": "plain variable depth with identical train FLOPs",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "denseformer",
+      "family": "communication",
+      "source_ids": [
+        12
+      ],
+      "chapter": "04",
+      "parameters": "O(L²) scalars",
+      "information_flow": "weighted history of same-token depth representations",
+      "kv": "No extra temporal KV by itself",
+      "negative_result_or_risk": "History traffic can dominate.",
+      "rtx2050_t4": "PyTorch stack/reduce; measure activation peak",
+      "control": "dilated averaging versus static residual scale",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "block_attnres",
+      "family": "communication",
+      "source_ids": [
+        13,
+        18
+      ],
+      "chapter": "05",
+      "parameters": "O(L d) queries and normalizers",
+      "information_flow": "dot-product attention over same-token depth sources",
+      "kv": "Per-token depth buffer; temporal KV count unchanged absent other changes",
+      "negative_result_or_risk": "Static queries and redundant sources can bias selection.",
+      "rtx2050_t4": "FP32 softmax in FP16 path; profile reads",
+      "control": "static weighted averaging, full vs block, equal width",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "rank_limited_messages",
+      "family": "communication",
+      "source_ids": [],
+      "chapter": "04",
+      "parameters": "2 d r per read-write pair",
+      "information_flow": "compress and reconstruct same-token state",
+      "kv": "No added temporal bank unless message is stored across positions",
+      "negative_result_or_risk": "A nontrivial null space can erase rare signals.",
+      "rtx2050_t4": "Small GEMMs may be launch bound",
+      "control": "causal swaps with matched compute and insensitive controls",
+      "evidence_status": "analytical control; target evidence unavailable"
+    },
+    {
+      "id": "cla",
+      "family": "cache",
+      "source_ids": [
+        14
+      ],
+      "chapter": "04",
+      "parameters": "remove 2 d k K/V weights per consumer",
+      "information_flow": "consumer query reads earlier writer K/V",
+      "kv": "One bank per sharing group",
+      "negative_result_or_risk": "Reads still occur at each consumer.",
+      "rtx2050_t4": "Ordinary SDPA, reproduce grouped heads and masks",
+      "control": "matched cache budget plus matched executed work",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "causal_encoder_decoder",
+      "family": "cache",
+      "source_ids": [
+        11,
+        15
+      ],
+      "chapter": "04",
+      "parameters": "depends on producer/consumer block topology",
+      "information_flow": "causal encoder writes bank; later readers query/refine",
+      "kv": "Shared global cache and possibly round-specific local state",
+      "negative_result_or_risk": "Decoder-only iteration can be bottlenecked by frozen bank.",
+      "rtx2050_t4": "FP16 reference feasible; optimized long-context kernel not assumed",
+      "control": "same-work encoder vs decoder placement",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "kv_replay",
+      "family": "cache",
+      "source_ids": [
+        10
+      ],
+      "chapter": "04",
+      "parameters": "typically zero added weights",
+      "information_flow": "designated rounds reuse prior KV",
+      "kv": "Selected resident rounds",
+      "negative_result_or_risk": "Inference-only mismatch can cause large PPL increase.",
+      "rtx2050_t4": "Standard SDPA; test chunked append",
+      "control": "train replay topology versus post-hoc replay",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "highway_rezero",
+      "family": "residual",
+      "source_ids": [
+        19,
+        20
+      ],
+      "chapter": "05",
+      "parameters": "one scalar to d²+d per gate",
+      "information_flow": "carry and transform routing",
+      "kv": "None",
+      "negative_result_or_risk": "Gate saturation or zero initialization suppresses branch gradients.",
+      "rtx2050_t4": "Straightforward pointwise prototype",
+      "control": "same-depth gated vs scaled residual, profile extra projection",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "multi_stream_residual",
+      "family": "residual",
+      "source_ids": [
+        16,
+        17
+      ],
+      "chapter": "05",
+      "parameters": "controller-dependent; m streams",
+      "information_flow": "mix streams, read into block, distribute update",
+      "kv": "No added temporal bank by itself",
+      "negative_result_or_risk": "Streams increase activation traffic and may overspend width or cause unstable mixing.",
+      "rtx2050_t4": "Reference plausible, custom fusion unverified",
+      "control": "matched activation width and equal work",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "act_exit",
+      "family": "routing",
+      "source_ids": [
+        22,
+        24,
+        25,
+        26
+      ],
+      "chapter": "06",
+      "parameters": "d+1 scalar head per untied exit, excluding output head",
+      "information_flow": "causal exit decision on current state",
+      "kv": "Declare semantics for skipped past K/V",
+      "negative_result_or_risk": "Uncompacted masks save no actual work.",
+      "rtx2050_t4": "Sequence bucketing simpler than token routing",
+      "control": "oracle and fixed policy at equal p95",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "mixture_of_depths",
+      "family": "routing",
+      "source_ids": [
+        23
+      ],
+      "chapter": "06",
+      "parameters": "d+1 per simple router with bias",
+      "information_flow": "top-k, gather, transform, scatter",
+      "kv": "Selected KV or all prefix KV by specification",
+      "negative_result_or_risk": "Sequence top-k can violate prefix consistency; training policy must be explicit.",
+      "rtx2050_t4": "Shape-static batch easier to profile",
+      "control": "random routing and causal predictor at matched active work",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "mixture_of_recursions",
+      "family": "routing",
+      "source_ids": [
+        5
+      ],
+      "chapter": "06",
+      "parameters": "shared blocks plus router weights",
+      "information_flow": "conditional depth and sparse cache",
+      "kv": "Cache depth varies with route and policy",
+      "negative_result_or_risk": "Reported maximum-batch speedup does not predict B=1.",
+      "rtx2050_t4": "Inference runtime needs matching scheduler",
+      "control": "fixed shared loops and same-work dense",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "coconut_and_pause",
+      "family": "latent",
+      "source_ids": [
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "chapter": "07",
+      "parameters": "often reuses base weights; auxiliaries vary",
+      "information_flow": "extra positions hold latent or discrete thoughts",
+      "kv": "Ordinary historical KV grows with additional positions",
+      "negative_result_or_risk": "Objective, extra labels and budget can confound gains.",
+      "rtx2050_t4": "Standard FP16 feasible; serial latency",
+      "control": "equal-cost scratchpad and answer-only controls",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "iterative_answer_workspace",
+      "family": "latent",
+      "source_ids": [
+        32,
+        33,
+        34
+      ],
+      "chapter": "07",
+      "parameters": "one or two transition cells and output/halting heads",
+      "information_flow": "recurrent latent and answer states; slow and fast update rates",
+      "kv": "Original puzzle studies do not use an autoregressive LM cache",
+      "negative_result_or_risk": "Fixed-answer grid supervision and global receptive field do not transfer directly.",
+      "rtx2050_t4": "Small dense operators plausible; causal adaptation untested",
+      "control": "one-state, two-state and different supervision at equal total work",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "phase_and_low_rank_tying",
+      "family": "reuse",
+      "source_ids": [
+        9,
+        35,
+        36
+      ],
+      "chapter": "08",
+      "parameters": "W_shared plus L(m+n) scales or Lr(m+n) low-rank weights",
+      "information_flow": "fixed shared maps with phase-specific modulation",
+      "kv": "Temporal banks generally distinct across phase",
+      "negative_result_or_risk": "Low rank constrains capacity and can add launches.",
+      "rtx2050_t4": "Mechanism portable, dynamic scheduling unmeasured",
+      "control": "unchanged phase, untied clone and fixed sharing map",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "sparse_memory",
+      "family": "storage",
+      "source_ids": [
+        37,
+        38,
+        39,
+        40
+      ],
+      "chapter": "08",
+      "parameters": "table entries × width plus lookup projections",
+      "information_flow": "address and read weighted values into workspace",
+      "kv": "Table storage separate from temporal KV",
+      "negative_result_or_risk": "Collision/locality; learned lookup must transfer under paraphrase.",
+      "rtx2050_t4": "Measure table traffic; no special kernel assumption",
+      "control": "oracle bank and dense compute allocation",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    },
+    {
+      "id": "deep_equilibrium",
+      "family": "recurrent_depth",
+      "source_ids": [
+        21
+      ],
+      "chapter": "03",
+      "parameters": "one implicit transition plus solver-related parameters if any",
+      "information_flow": "solve S=F(S,E); implicit backward can use second solve",
+      "kv": "Exact causal incremental semantics must be established",
+      "negative_result_or_risk": "Solvers may not converge; count Jacobian solves and iterations.",
+      "rtx2050_t4": "CPU reference possible; FP16 convergence unverified",
+      "control": "finite unroll and fixed iteration budget at matched residual error",
+      "evidence_status": "see linked primary source and chapter; no Palimpsa replication"
+    }
+  ]
+}

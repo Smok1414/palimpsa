@@ -1,0 +1,575 @@
+{
+  "status": "pass",
+  "date": "2026-11-30",
+  "device": "cpu",
+  "torch": "2.11.0+cu128",
+  "seed": 20261130,
+  "check_count": 59,
+  "checks": {
+    "oracle_-1_1": {
+      "status": "pass",
+      "max_abs": 6.911217834687008e-16,
+      "tolerance": 2e-13
+    },
+    "gradient_oracle_-1_1": {
+      "status": "pass",
+      "max_abs": 9.43689570931383e-16,
+      "tolerance": 2e-13
+    },
+    "oracle_-1_4": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "gradient_oracle_-1_4": {
+      "status": "pass",
+      "max_abs": 2.220446049250313e-16,
+      "tolerance": 2e-13
+    },
+    "oracle_-1_16": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "gradient_oracle_-1_16": {
+      "status": "pass",
+      "max_abs": 1.6653345369377348e-16,
+      "tolerance": 2e-13
+    },
+    "finite_difference_gradcheck_-1": {
+      "status": "pass"
+    },
+    "analytic_window_vjp_-1": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "expired_source_isolation_-1": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "oracle_1_1": {
+      "status": "pass",
+      "max_abs": 2.220446049250313e-16,
+      "tolerance": 2e-13
+    },
+    "gradient_oracle_1_1": {
+      "status": "pass",
+      "max_abs": 8.743006318923108e-16,
+      "tolerance": 2e-13
+    },
+    "oracle_1_4": {
+      "status": "pass",
+      "max_abs": 1.3877787807814457e-16,
+      "tolerance": 2e-13
+    },
+    "gradient_oracle_1_4": {
+      "status": "pass",
+      "max_abs": 2.220446049250313e-16,
+      "tolerance": 2e-13
+    },
+    "oracle_1_16": {
+      "status": "pass",
+      "max_abs": 1.6653345369377348e-16,
+      "tolerance": 2e-13
+    },
+    "gradient_oracle_1_16": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "finite_difference_gradcheck_1": {
+      "status": "pass"
+    },
+    "analytic_window_vjp_1": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "expired_source_isolation_1": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "signed_reversal": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 0
+    },
+    "symmetric_reversal": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 0
+    },
+    "collision_abba_baab": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 0
+    },
+    "fp32_scan_stress_-1": {
+      "status": "pass",
+      "max_abs": 0.0004452848806977272,
+      "tolerance": 0.0005
+    },
+    "fp32_ring_stress_-1": {
+      "status": "pass",
+      "max_abs": 0.00023706007050350308,
+      "tolerance": 0.0005
+    },
+    "fp32_scan_stress_1": {
+      "status": "pass",
+      "max_abs": 0.0001328122271030789,
+      "tolerance": 0.0005
+    },
+    "fp32_ring_stress_1": {
+      "status": "pass",
+      "max_abs": 0.000025300578479839353,
+      "tolerance": 0.0005
+    },
+    "full_decoder_oracle_-1": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "full_decoder_backward_-1": {
+      "status": "pass",
+      "max_abs": 3.469446951953614e-17,
+      "tolerance": 2e-13
+    },
+    "full_decoder_cached_-1_1": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "full_decoder_cached_-1_5": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "full_decoder_cached_-1_13": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "future_token_causality_-1": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 2e-13
+    },
+    "batch_isolation_-1": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 2e-13
+    },
+    "full_decoder_oracle_1": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "full_decoder_backward_1": {
+      "status": "pass",
+      "max_abs": 2.7755575615628914e-17,
+      "tolerance": 2e-13
+    },
+    "full_decoder_cached_1_1": {
+      "status": "pass",
+      "max_abs": 1.1102230246251565e-16,
+      "tolerance": 2e-13
+    },
+    "full_decoder_cached_1_5": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "full_decoder_cached_1_13": {
+      "status": "pass",
+      "max_abs": 5.551115123125783e-17,
+      "tolerance": 2e-13
+    },
+    "future_token_causality_1": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 2e-13
+    },
+    "batch_isolation_1": {
+      "status": "pass",
+      "max_abs": 0,
+      "tolerance": 2e-13
+    },
+    "meta_count_10M_base": {
+      "status": "pass",
+      "total": 21730944,
+      "trunk": 9442944,
+      "matrices": 21725184
+    },
+    "accounting_10M_base": {
+      "status": "pass",
+      "kv": 3145728,
+      "window_state": 0
+    },
+    "meta_count_10M_signed": {
+      "status": "pass",
+      "total": 21730560,
+      "trunk": 9442560,
+      "matrices": 21725184
+    },
+    "accounting_10M_signed": {
+      "status": "pass",
+      "kv": 1572864,
+      "window_state": 397824
+    },
+    "meta_count_10M_symmetric": {
+      "status": "pass",
+      "total": 21730560,
+      "trunk": 9442560,
+      "matrices": 21725184
+    },
+    "accounting_10M_symmetric": {
+      "status": "pass",
+      "kv": 1572864,
+      "window_state": 397824
+    },
+    "meta_count_10M_gqa7": {
+      "status": "pass",
+      "total": 21756416,
+      "trunk": 9468416,
+      "matrices": 21749760
+    },
+    "accounting_10M_gqa7": {
+      "status": "pass",
+      "kv": 3670016,
+      "window_state": 0
+    },
+    "meta_count_30M_base": {
+      "status": "pass",
+      "total": 50294592,
+      "trunk": 31862592,
+      "matrices": 50282496
+    },
+    "accounting_30M_base": {
+      "status": "pass",
+      "kv": 7077888,
+      "window_state": 0
+    },
+    "meta_count_30M_signed": {
+      "status": "pass",
+      "total": 50294080,
+      "trunk": 31862080,
+      "matrices": 50282496
+    },
+    "accounting_30M_signed": {
+      "status": "pass",
+      "kv": 3932160,
+      "window_state": 795648
+    },
+    "meta_count_30M_symmetric": {
+      "status": "pass",
+      "total": 50294080,
+      "trunk": 31862080,
+      "matrices": 50282496
+    },
+    "accounting_30M_symmetric": {
+      "status": "pass",
+      "kv": 3932160,
+      "window_state": 795648
+    },
+    "meta_count_100M_base": {
+      "status": "pass",
+      "total": 129045440,
+      "trunk": 98325440,
+      "matrices": 129024000
+    },
+    "accounting_100M_base": {
+      "status": "pass",
+      "kv": 13107200,
+      "window_state": 0
+    },
+    "meta_count_100M_signed": {
+      "status": "pass",
+      "total": 129014080,
+      "trunk": 98294080,
+      "matrices": 128993280
+    },
+    "accounting_100M_signed": {
+      "status": "pass",
+      "kv": 6553600,
+      "window_state": 1657600
+    },
+    "meta_count_100M_symmetric": {
+      "status": "pass",
+      "total": 129014080,
+      "trunk": 98294080,
+      "matrices": 128993280
+    },
+    "accounting_100M_symmetric": {
+      "status": "pass",
+      "kv": 6553600,
+      "window_state": 1657600
+    }
+  },
+  "research_input_inventory": {
+    "computational_depth_research": {
+      "docs/computational_depth_research/00_EXECUTIVE_SUMMARY.md": {
+        "bytes": 2269,
+        "sha256": "a95aab1e6dae50c6782abf86e70051e3b850f4654bced78d6a2ae1793e75237e"
+      },
+      "docs/computational_depth_research/01_PALIMPSA_LESSONS.md": {
+        "bytes": 4138,
+        "sha256": "59db57af7579a5fbf6f4c6e881a7fddc03a1976124a3dcf3927fad8183e5faf4"
+      },
+      "docs/computational_depth_research/02_FUNDAMENTAL_LIMITATIONS.md": {
+        "bytes": 4443,
+        "sha256": "f757b55faa44ecf0fabc1e049722d9d9231a4f14d2f423f4f20cb28c5690cf3a"
+      },
+      "docs/computational_depth_research/03_RECURRENT_DEPTH.md": {
+        "bytes": 7558,
+        "sha256": "abcb66c2309374a779c67e5fcd2a9fddc76d08b2e41628f0299462d840c8e451"
+      },
+      "docs/computational_depth_research/04_CROSS_LAYER_COMMUNICATION.md": {
+        "bytes": 4845,
+        "sha256": "aabf082b74499b95f70a9d251a7ac3c2005dee24ab4cc8d2c90c8e99637c2b6a"
+      },
+      "docs/computational_depth_research/05_RESIDUAL_ALTERNATIVES.md": {
+        "bytes": 3966,
+        "sha256": "68c3c57556b4e38047776f44f2776a84890225d9ae83fb73e0e8b22bf5488d5a"
+      },
+      "docs/computational_depth_research/06_ADAPTIVE_COMPUTATION.md": {
+        "bytes": 3564,
+        "sha256": "9721d934589de691b4d89ad891254aeb7a1d861862a0b3dead5f9ee44bfbabe5"
+      },
+      "docs/computational_depth_research/07_LATENT_REASONING.md": {
+        "bytes": 4195,
+        "sha256": "d5c6d65e125e25ca8e717b1314e6dfccdcd268e09ea176163aedc7120228bed2"
+      },
+      "docs/computational_depth_research/08_PARAMETER_REUSE.md": {
+        "bytes": 4172,
+        "sha256": "b8d4bfd6d29691af811f5357bf1a44c9b5c1a406b55197ec5d3c21d61f43f3c4"
+      },
+      "docs/computational_depth_research/09_SMALL_MODEL_EVIDENCE.md": {
+        "bytes": 4328,
+        "sha256": "59d2766e626581c02a36d8c3d35376296a9f8c99f41eaedec1011a99e22f81e9"
+      },
+      "docs/computational_depth_research/10_COMPUTATIONAL_COSTS.md": {
+        "bytes": 5351,
+        "sha256": "3764b9489eb70d332732d61b4cdefe86166274bf2ec03cfa32caa67dcb6681b1"
+      },
+      "docs/computational_depth_research/11_FAILURE_MODES.md": {
+        "bytes": 3295,
+        "sha256": "a1669a5ecd68176747f1359c7e61dbf352a5503f690120c5fb66dba26566b939"
+      },
+      "docs/computational_depth_research/12_RESEARCH_OPPORTUNITIES.md": {
+        "bytes": 4213,
+        "sha256": "299204bf5fc9c296937b9261c5a04f509d369537a10027fcebe31a2a82c0f3d2"
+      },
+      "docs/computational_depth_research/13_SOURCES.md": {
+        "bytes": 9445,
+        "sha256": "6f2fc09a3791ff8967a061d0ec8f5db3490d1dfe713362eca77f4fb588246c09"
+      },
+      "docs/computational_depth_research/14_ARCHITECT_HANDOFF.md": {
+        "bytes": 3042,
+        "sha256": "59714637b2321457b5ac5bb85d215b964f2cb2665b43e2308b673217bcf28f36"
+      },
+      "docs/computational_depth_research/mechanism_catalog.json": {
+        "bytes": 13082,
+        "sha256": "7c514dd388284ae4eea0f4c66d841c8734c8124ee74063310bdfba2a2def49a0"
+      }
+    },
+    "architecture_research_v2": {
+      "docs/architecture_research_v2/00_EXECUTIVE_SUMMARY.md": {
+        "bytes": 6461,
+        "sha256": "32a53b8258ea37b0d34e88979cd6d52e8804872a56408b6830cc2ec2a1ffa5f8"
+      },
+      "docs/architecture_research_v2/01_PALIMPSA_EXPERIMENT_AUDIT.md": {
+        "bytes": 16780,
+        "sha256": "f4dc32cb850429bad852ede29af6f73b6bc976e2748982f191c250adcc666767"
+      },
+      "docs/architecture_research_v2/02_ARCHITECTURE_ATLAS.md": {
+        "bytes": 27538,
+        "sha256": "c625ce7fdc8d9c3dc3434b35d3bc8e07d3ead77442d5699d7ad2abd25455ef34"
+      },
+      "docs/architecture_research_v2/03_ATTENTION_MECHANISMS.md": {
+        "bytes": 17738,
+        "sha256": "ea9d4f524332ef4f244f5cc9cdf2afaae2ff39d93c816d9523066641c1fce4c9"
+      },
+      "docs/architecture_research_v2/04_RECURRENT_AND_HYBRID_MODELS.md": {
+        "bytes": 16161,
+        "sha256": "846a32fefd1da991f1dbfbb6fcc727900beab2aae1e6b26f500837e12c862838"
+      },
+      "docs/architecture_research_v2/05_REASONING_AND_COMPUTATIONAL_DEPTH.md": {
+        "bytes": 16382,
+        "sha256": "ab4da4c3bad707774c2badd67201e54d19ccf23594596356cf3975e90d66023a"
+      },
+      "docs/architecture_research_v2/06_MEMORY_MECHANISMS.md": {
+        "bytes": 19884,
+        "sha256": "80fc17707c8ca7f47da5362498dfe38521a0e1b765c9db8f4c88a3e88fc49c44"
+      },
+      "docs/architecture_research_v2/07_PARAMETER_EFFICIENCY.md": {
+        "bytes": 9159,
+        "sha256": "551c7e8e56bec893446ca9719eaa5a0ec3344e0666be56506703065e89d9f095"
+      },
+      "docs/architecture_research_v2/08_SMALL_MODEL_SCALING.md": {
+        "bytes": 10839,
+        "sha256": "ea9832b8f95efa965603715b6cc200287db226e1e03418c8785377c9ae25b198"
+      },
+      "docs/architecture_research_v2/09_MECHANISM_COMPATIBILITY.md": {
+        "bytes": 3339,
+        "sha256": "d154c0c13622a59229e22c0799915027adec7e9f25b4ff4ed35260c23db5984b"
+      },
+      "docs/architecture_research_v2/10_FAILURE_MODES.md": {
+        "bytes": 3300,
+        "sha256": "c2bd74252f628e8c921fd4ba8bff4cc5d1ec875e0e45030c94a88472ff374c44"
+      },
+      "docs/architecture_research_v2/11_RESEARCH_OPPORTUNITIES.md": {
+        "bytes": 5157,
+        "sha256": "e0fe863aa499498df29d9d1908bc95605ce7ca8a2795bd9727d1dcd93f262b6d"
+      },
+      "docs/architecture_research_v2/12_EXPERIMENTAL_PROTOCOL.md": {
+        "bytes": 6137,
+        "sha256": "b41d2f8873423d3fde8789901c98e746c0df35cb388f24278c3e35a4db763c82"
+      },
+      "docs/architecture_research_v2/13_SOURCES.md": {
+        "bytes": 15294,
+        "sha256": "576de4abc217555301827e661aebb9fb6f6e66db1554dd91f61fe9c76fcaaf98"
+      },
+      "docs/architecture_research_v2/14_ARCHITECT_HANDOFF.md": {
+        "bytes": 20890,
+        "sha256": "9bf3f0f4fac1c1a77b4be4e6b7d69791cb77cb5125c5708d5e1216abdfa40e89"
+      },
+      "docs/architecture_research_v2/15_FRESH_HYBRIDS.md": {
+        "bytes": 11525,
+        "sha256": "8f466e80d3bae40b8da9446968ab1110973650743744b8ee52847bad6f5ab3b6"
+      },
+      "docs/architecture_research_v2/16_FRESH_RECURRENT_DEPTH.md": {
+        "bytes": 13105,
+        "sha256": "21377c91a2d339104c79adb2b6a7e676d97a1455a07367afa818a4e06fb71da6"
+      },
+      "docs/architecture_research_v2/17_FRESH_UNUSUAL_PROJECTS.md": {
+        "bytes": 11718,
+        "sha256": "d4b46db9838af2989ad39beadb4d3c809aa63b53ee01b0406d1d25db56fae338"
+      },
+      "docs/architecture_research_v2/18_EXACT_MATCH_AND_RECALL.md": {
+        "bytes": 7357,
+        "sha256": "36e8cd72ce1ae54c51073928a30bfabfbe712cb0394d818fecb74e373a37081d"
+      },
+      "docs/architecture_research_v2/architecture_catalog.json": {
+        "bytes": 67635,
+        "sha256": "41292e98689a2224b5c2c74d3a0fac58448d84f0f4ee27adc64947d0f34efe71"
+      }
+    },
+    "next_generation": {
+      "docs/next_generation/00_FINAL_VERDICT.md": {
+        "bytes": 3449,
+        "sha256": "19350e3690c75d9bfdaab5663fca8d3a620f6456812fcbce39d181b630a806ef"
+      },
+      "docs/next_generation/01_FUNDAMENTAL_ANALYSIS.md": {
+        "bytes": 9038,
+        "sha256": "66d7b7172f0b151304ae7126a4ad94300ce6b4a8262e07977259dcd4b71a6d7f"
+      },
+      "docs/next_generation/02_ARCHITECTURE_CANDIDATES.md": {
+        "bytes": 10761,
+        "sha256": "7ee61a2cb73e3196e10f36975184102bfbbe0c7343ec30ce752ff0b8a7d9af41"
+      },
+      "docs/next_generation/03_ADVERSARIAL_REVIEW.md": {
+        "bytes": 6250,
+        "sha256": "7e83100567ad7660d40e6e4e28e8a5116273a150dce0c45c04115001b590f463"
+      },
+      "docs/next_generation/04_SELECTED_ARCHITECTURE.md": {
+        "bytes": 3766,
+        "sha256": "ca05f3fef83995560ede5487c492547840e0d18316e3b332932bea76ee77fe9f"
+      },
+      "docs/next_generation/05_MATHEMATICAL_SPECIFICATION.md": {
+        "bytes": 7603,
+        "sha256": "ce0b83e3e543b12bba9221853c05bd50a2e8b14005c1f72b1563a21fb939bff1"
+      },
+      "docs/next_generation/06_IMPLEMENTATION_BLUEPRINT.md": {
+        "bytes": 9367,
+        "sha256": "2d6f72ea515b32c05c26bfe0cbbf62824ff78cffc98d9a004743ac68cb5be93a"
+      },
+      "docs/next_generation/07_SCALING_CONFIGURATIONS.md": {
+        "bytes": 4744,
+        "sha256": "93bf6027813c57cf767b353e5d54c1ff2cbe7df775fb78c740e619e4b70bdb5b"
+      },
+      "docs/next_generation/08_COMPUTATIONAL_ANALYSIS.md": {
+        "bytes": 8407,
+        "sha256": "f7a67c7192fe9ac8b4ea6714652a722dff4806502ba17f7b96ed4c2a6fe685a1"
+      },
+      "docs/next_generation/09_EXPERIMENTAL_ROADMAP.md": {
+        "bytes": 17497,
+        "sha256": "2b9789165b34c2392a6dfb4ecd21a00abd8a9234956cc9e7ae4a4d9fede3463c"
+      },
+      "docs/next_generation/10_NOVELTY_AND_PRIOR_ART.md": {
+        "bytes": 6677,
+        "sha256": "bbe86e5019d76d82e0715cbd5568d11dbe8aae1c823cff3b532b4d8fd1c78b0d"
+      },
+      "docs/next_generation/11_FAILURE_HYPOTHESES.md": {
+        "bytes": 4751,
+        "sha256": "53c0db5d28a6194a403d7e44107401b430d2da24583c99978b89551dd0aeee70"
+      },
+      "docs/next_generation/12_IMPLEMENTATION_HANDOFF.md": {
+        "bytes": 5892,
+        "sha256": "821cace6f5333c7880afb41e541d06230ffb425ed3a1d179146dd1125672ea51"
+      },
+      "docs/next_generation/13_RESERVE_ARCHITECTURE.md": {
+        "bytes": 3508,
+        "sha256": "6e235e7daa0e7a2529e3e176b1a17b06f147cc5a104e4491715757e3a4fbe14d"
+      },
+      "docs/next_generation/14_INDEPENDENT_ADVERSARIAL_REVIEW.md": {
+        "bytes": 85584,
+        "sha256": "1d40063be716f26899d5c5d69f179b3c2beea919d26dee250df48834fda4f571"
+      },
+      "docs/next_generation/model_configurations.json": {
+        "bytes": 11378,
+        "sha256": "1b97e9e028a3af742077408f2bd6043292f0776e9073886cfd4bc3a13e7aa190"
+      },
+      "docs/next_generation/revision/configurations.json": {
+        "bytes": 5156,
+        "sha256": "ff97b2b99bf2d5172ced645af36eb756960d446ee6442b4f98dd132e9c0cea0d"
+      },
+      "docs/next_generation/revision/experiments.md": {
+        "bytes": 15862,
+        "sha256": "853fb7320f46d2cc39a33b972def37a228a422545014d69417541e2d0b8134ac"
+      },
+      "docs/next_generation/revision/implementation.md": {
+        "bytes": 6993,
+        "sha256": "ffba95412ec67225274eae68e2e99859940a49368d18f797e527dbed9989ed9d"
+      },
+      "docs/next_generation/revision/mathematics.md": {
+        "bytes": 11607,
+        "sha256": "dacb8255830aa4faa2e32ad61f1e8a8bf0624183a4e91eef4d3c1a8f9bc69f56"
+      },
+      "docs/next_generation/revision/README.md": {
+        "bytes": 4208,
+        "sha256": "ede1e2d66c380ebe1505296cb00fd534fbf08103580b5d78461ec6703065a8f5"
+      },
+      "docs/next_generation/revision/reproduction.md": {
+        "bytes": 14461,
+        "sha256": "8eb2268931620cc43c5a170b81152b674b200bd7e9d4a434bd3ce5e286bb1744"
+      },
+      "docs/next_generation/revision/validation.json": {
+        "bytes": 18184,
+        "sha256": "3c42f99d9ce6d116dd449adebb1cdb9b1d279fa2c7fc6512fff59dd11614718d"
+      },
+      "docs/next_generation/validation.json": {
+        "bytes": 1828,
+        "sha256": "610603f4523a2222cf3215e38d392e99a48791b3a30d5e30784385b5d0d8e04f"
+      }
+    }
+  },
+  "exercised": [
+    "real CPU prefix/ring/gradient and tiny decoder tests",
+    "meta parameter counts",
+    "independent matrix and cache arithmetic"
+  ],
+  "open": [
+    "CUDA/AMP parity and throughput",
+    "padded/forked request APIs",
+    "trained quality",
+    "matched resource endpoints",
+    "all production integration"
+  ],
+  "training_runs": 0,
+  "optimizer_updates": 0,
+  "accelerator_jobs": 0,
+  "cloud_jobs": 0
+}

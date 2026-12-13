@@ -1,10 +1,14 @@
-"""T11: S2 decision rules of scripts/kaggle_s2.py (LR choice, spike check)."""
+"""T11: S2 decision rules of scripts/kaggle_s2.py (LR choice, spike check, gates, S2-4 wiring)."""
+import argparse
 import sys
+import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from kaggle_s2 import Status, carry, chain_out, choose_lr, gate_g2a, gate_g2b, sha256_of, spike_check  # noqa: E402
+from kaggle_s2 import (S2_4_QUEUES, S2_4_WAIT, Runner, Status, carry, chain_out, choose_lr, gate_g2a,  # noqa: E402
+                       gate_g2b, gate_g2c, loss_at_step, s2_4_runs, sha256_of, spike_check)
 
 
 def res(macro, step=1526, frac=0.0):
@@ -86,3 +90,76 @@ def test_spike_check():
     assert spike_check(long, warmup=200)["unrecovered_spike"]
     early = [dict(r, loss=r["loss"] + (1.0 if r["step"] < 150 else 0)) for r in rows]  # inside warmup: ignored
     assert spike_check(early, warmup=200)["max_excess_over_running_min"] < 0.01
+
+
+def test_g2c_rule():
+    d20 = {"macro": -0.0228, "web": -0.0195, "code": -0.0227, "math": -0.0263}
+    base = ev(3.50, 1.80, 2.50, step=19836)
+    out = gate_g2c(base, ev(3.485, 1.785, 2.48, step=19836), d20, 19836)  # delta60 macro -0.0167: r10 0.73
+    assert out["verdict"] == "continue" and not out["stop_reasons"] and out["g3_e_10m_part"]
+    assert abs(out["r10"] - (-0.05 / 3) / -0.0228) < 1e-9
+    out = gate_g2c(base, ev(3.495, 1.795, 2.49, step=19836), d20, 19836)  # delta60 -0.0067: r10 0.29 < 0.4
+    assert out["verdict"] == "STOP" and out["stop_reasons"][0].startswith("r10 0.29")
+    out = gate_g2c(base, ev(3.52, 1.70, 2.40, step=19836), d20, 19836)  # macro better, web +0.020
+    assert out["verdict"] == "STOP" and out["stop_reasons"] == ["web delta60 +0.0200 > +0.010"]
+    assert gate_g2c(base, ev(3.4, 1.7, 2.4, step=19000), d20, 19836)["verdict"] is None  # unfinished long run
+    assert gate_g2c(base, ev(3.4, 1.7, 2.4, step=19836), {"macro": 0.001}, 19836)["verdict"] is None
+    out = gate_g2c(base, ev(3.485, 1.785, 2.48, step=19836), d20, 19836, base40=ev(3.6, 1.9, 2.6, step=13275),
+                   sym40=ev(3.58, 1.88, 2.58, step=13275), steps40=13275)
+    assert abs(out["delta40"]["macro"] + 0.02) < 1e-9 and abs(out["r40"] - 0.02 / 0.0228) < 1e-9
+
+
+def test_loss_at_step():
+    rows = [{"step": s, "loss": 3.0, "tok_s": 1} for s in range(11880, 12100)] + [{"step": 11989, "eval": {}}]
+    rows[11989 - 11880] = {"step": 11989, "loss": 3.8, "tok_s": 1}
+    out = loss_at_step(rows, 11989)
+    assert out["loss"] == 3.8 and out["median_pm"] == 3.0 and out["excess_over_median"] == 0.8
+    assert loss_at_step(rows, 5) is None
+
+
+def test_s2_4_resumes_the_right_checkpoints():
+    runs = s2_4_runs({"eta_B": "3e-3", "eta_S": "3e-3"})
+
+    def resume(rid):
+        a = runs[rid].argv("W/s2")
+        return a[a.index("--resume") + 1]
+
+    assert resume("S_long_b") == "W/s2/S_long_b/ckpt.pt"  # its own S2-3b checkpoint (step 12575), not S_long_a
+    assert resume("B_long_b") == "W/s2/B_long_a/ckpt.pt"
+    assert resume("S_d870") == "W/s2/S_long_b/stable_step11283.pt"
+    assert resume("B_d870") == "W/s2/B_long_b/stable_step11283.pt"
+    a = runs["B_long_b"].argv("W/s2")
+    assert "11283" in a[a.index("--keep-steps") + 1].split(",") and a[a.index("--steps") + 1] == "19836"
+    assert all(runs[r].lr == "3e-3" for q in S2_4_QUEUES.values() for r in q)
+    assert S2_4_QUEUES == {0: ["B_long_b"], 1: ["S_long_b", "S_d870", "B_d870"]} and S2_4_WAIT == {"B_d870": "B_long_b"}
+
+
+def runner(tmp_path, dry=True, hours=1.0):
+    args = argparse.Namespace(max_hours=hours, work=str(tmp_path), dry_run=dry, inject_fail="")
+    return Runner(args, Status(tmp_path, "test"), "")
+
+
+def test_dry_run_maps_both_stable_points(tmp_path):
+    a = runner(tmp_path).shrink(["--keep-steps", "5642,11283", "--resume", "x/S_long_b/stable_step11283.pt",
+                                 "--stop-at", "5642", "--steps", "19836"])
+    assert a[a.index("--keep-steps") + 1] == "4,6" and a[a.index("--resume") + 1] == "x/S_long_b/stable_step6.pt"
+    assert a[a.index("--stop-at") + 1] == "4" and a[a.index("--steps") + 1] == "8"
+
+
+def test_b_d870_waits_for_the_stable_checkpoint(tmp_path):
+    r = runner(tmp_path)
+    target = tmp_path / "s2" / "B_long_b" / "stable_step11283.pt"
+    r.status.run("B_long_b", state="running")
+
+    def produce():
+        time.sleep(1.5)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"ckpt")
+
+    threading.Thread(target=produce).start()
+    t0 = time.time()
+    assert r.await_resume("B_d870", target, "B_long_b", gpu=1) and time.time() - t0 >= 1.0
+    missing = tmp_path / "s2" / "B_long_b" / "never.pt"
+    r.status.run("B_long_b", state="failed rc=1")  # producer ended without the file: do not wait any longer
+    t0 = time.time()
+    assert not r.await_resume("B_d870", missing, "B_long_b", gpu=1) and time.time() - t0 < 5

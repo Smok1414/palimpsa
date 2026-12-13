@@ -15,6 +15,7 @@ import json
 import math
 import os
 import time
+from contextlib import nullcontext
 from dataclasses import asdict
 from pathlib import Path
 
@@ -22,12 +23,12 @@ import torch
 
 from .eval import val_loss
 from .loader import TrainStream, find_data_root
-from .model import Config, PalimpsaLM, count_params, ladder_config, lm_loss
+from .model import GQA7_STAGE, OW_VARIANTS, Config, PalimpsaLM, count_params, ladder_config, lm_loss
 
 
 def build_args(argv=None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", default="10M")
+    ap.add_argument("--stage", default="10M", help="ladder stage, gqa-7, or the ow-100M research geometry")
     ap.add_argument("--variant", default="symA")
     ap.add_argument("--residual", default="prenorm")
     ap.add_argument("--attn-gate", default="none")
@@ -48,6 +49,8 @@ def build_args(argv=None) -> argparse.Namespace:
     ap.add_argument("--eval-every", type=int, default=250)
     ap.add_argument("--eval-windows", type=int, default=200, help="per domain; 0 = full validation")
     ap.add_argument("--log-every", type=int, default=10)
+    ap.add_argument("--profile-telemetry", action="store_true")
+    ap.add_argument("--ow-telemetry-every", type=int, default=0)
     ap.add_argument("--ckpt-minutes", type=float, default=30.0)
     ap.add_argument("--keep-steps", default="", help="comma list: stable checkpoints kept for decay branches")
     ap.add_argument("--max-minutes", type=float, default=0.0, help="stop cleanly (with checkpoint) after this")
@@ -95,6 +98,20 @@ def main(argv=None) -> dict:
 
     cfg = Config(**ckpt["config"]) if ckpt else ladder_config(args.stage, args.variant, residual=args.residual,
                                                              attn_gate=args.attn_gate)
+    if ckpt and args.stage == GQA7_STAGE:
+        expected = ladder_config(args.stage, args.variant, residual=args.residual, attn_gate=args.attn_gate)
+        if cfg != expected:
+            raise ValueError("checkpoint configuration does not match gqa-7")
+    if ckpt and (cfg.variant in OW_VARIANTS or args.variant in OW_VARIANTS or args.stage == "ow-100M"):
+        expected = ladder_config(args.stage, args.variant, residual=args.residual, attn_gate=args.attn_gate)
+        if cfg != expected:
+            raise ValueError("checkpoint configuration does not match the requested OW geometry and sign")
+        for key in ("seed", "seq_len", "micro_batch", "global_batch_tokens"):
+            requested = getattr(args, key)
+            if requested is not None and requested != ckpt["args"][key]:
+                raise ValueError(f"OW resume changes {key}")
+    if cfg.variant in OW_VARIANTS and not 1 <= args.seq_len <= 1024:
+        raise ValueError("Ordered Windows context must be within [1, 1024]")
     if args.seed is None:  # a resumed run or decay branch keeps the data order of its parent
         args.seed = ckpt["args"]["seed"] if ckpt else 1
     torch.manual_seed(args.seed)
@@ -136,10 +153,17 @@ def main(argv=None) -> dict:
             for group in opt.param_groups:
                 group["lr"] = lr
             loss_sum = 0.0
+            ow_probe = None
             for micro in range(accum):
                 x, y, doc, _ = data.batch(step, micro, args.micro_batch)
                 x, y, doc = x.to(device, non_blocking=True), y.to(device, non_blocking=True), doc.to(device)
-                with torch.autocast(device_type="cuda", dtype=torch.float16, enabled=amp):
+                take_probe = (cfg.variant in OW_VARIANTS and args.ow_telemetry_every > 0 and micro == 0
+                              and (step + 1 == 1 or (step + 1) % args.ow_telemetry_every == 0))
+                if take_probe:
+                    from .ow_telemetry import OWTelemetry
+                    ow_probe = OWTelemetry(model, scaler.get_scale())
+                with (ow_probe if take_probe else nullcontext()), torch.autocast(
+                        device_type="cuda", dtype=torch.float16, enabled=amp):
                     logits = model(x, doc)
                 loss = lm_loss(logits, y, z_loss=args.z_loss) / accum
                 scaler.scale(loss).backward()
@@ -152,6 +176,8 @@ def main(argv=None) -> dict:
             opt.zero_grad(set_to_none=True)
             skipped += int(scaler.get_scale() < scale)
             step += 1
+            if ow_probe is not None:
+                record({"step": step, "ow_layers": ow_probe.report()})
             window_tokens += accum * tokens_per_micro
             if not math.isfinite(loss_sum):
                 reason = "non-finite loss"
@@ -164,6 +190,11 @@ def main(argv=None) -> dict:
                        "elapsed_min": round((now - start) / 60, 2)}
                 if device == "cuda":
                     row["peak_gib"] = round(torch.cuda.max_memory_allocated() / 2**30, 2)
+                    if args.profile_telemetry:
+                        row["peak_reserved_gib"] = torch.cuda.max_memory_reserved() / 2**30
+                if args.profile_telemetry:
+                    row["unix_time"] = now
+                    row["grad_finite"] = math.isfinite(grad_norm)
                 record(row)
                 print(json.dumps(row), flush=True)
                 window_start, window_tokens = now, 0

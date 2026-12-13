@@ -1,0 +1,11 @@
+# Palimpsa Ordered Windows
+
+Research decision, 2026-11-30. Select **Palimpsa Ordered Windows** for a gated prototype. Keep a lagged feature stencil as the reserve. Plain GQA Base remains the reference and default deployment choice until the new design clears the capability and runtime gates.
+
+An Ordered Window block replaces one full GQA call with a learned, causal statistic of ordered pairs in the last 128 positions. It retains first-order evidence and separately reads an antisymmetric second-order feature: a feature for event A before event B has the opposite sign when their order is reversed. Alternating full GQA blocks retain exact addressing within the allowed prefix. The FFN uses the dense weight budget released by the cheaper mixer. Each block runs once, and generation does not execute additional hidden steps. [Architecture](04_SELECTED_ARCHITECTURE.md) · [Cost](07_SCALING_AND_COMPUTATIONAL_COST.md)
+
+The narrow hypothesis is that allocating part of the decoder to relative event order, while retaining global retrieval, improves transfer on order-sensitive math and executable programs at equal training time and comparable serving cost. The statistic has exact collision cases, length-dependent attenuation, and no guarantee of being used. Its algebra comes from discrete iterated sums. The proposed contribution is the causal LM allocation and a signed-versus-symmetric test of what the new state buys. [Math](05_MATHEMATICAL_SPECIFICATION.md) · [Prior art](09_NOVELTY_AND_PRIOR_ART.md)
+
+The CPU checks compare a vectorized forward and sliding cache against independent references. They establish a local order witness, differentiation and small-model prefix/cache equivalence within the reported tolerances. Capability, AMP behavior on T4 and RTX 2050, and wall time are open. This package contains no training results. [Validation](validation.json)
+
+Run the cheapest informative comparison first: a budget-matched commutative mixer and ordinary GQA are the two rivals. First establish benchmark headroom and profile the actual kernel graph. Use 10M to reject an unusable operator or test a calibrated mechanism, and consider 30M when task ceilings/floors make 10M inconclusive. A likelihood-only improvement is insufficient to advance. [Protocol](08_EXPERIMENTAL_PROTOCOL.md) · [Handoff](11_IMPLEMENTATION_HANDOFF.md)

@@ -83,7 +83,9 @@ def causal_mask(length: int, device: torch.device | str) -> torch.Tensor:
     key = (length, str(device))
     mask = _CAUSAL.get(key)
     if mask is None:
-        mask = torch.ones(length, length, dtype=torch.bool, device=device).tril()
+        # A mask cached during serving may later be saved for backward by SymBias.
+        with torch.inference_mode(False):
+            mask = torch.ones(length, length, dtype=torch.bool, device=device).tril()
         _CAUSAL[key] = mask
     return mask
 

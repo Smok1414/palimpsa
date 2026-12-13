@@ -1,0 +1,958 @@
+{
+  "date": "2026-11-30",
+  "status": "proposed_geometry_derived_accounting",
+  "context": 1024,
+  "window": 128,
+  "vocabulary": 32000,
+  "vocab_tied": true,
+  "precision": {
+    "compact_kv_bytes": 2,
+    "window_scalar_bytes": 4,
+    "weight_inference_bytes": 2,
+    "training_adamw_model_bytes_per_param": 16
+  },
+  "objective": {
+    "next_token_ce": true,
+    "z_loss": 0.0001,
+    "additional_heads": 0,
+    "additional_objectives": 0
+  },
+  "scales": {
+    "10M": {
+      "base": {
+        "d": 384,
+        "k": 128,
+        "r": 128,
+        "head_dim": 64,
+        "query_heads": 6,
+        "kv_heads": 2,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          }
+        ],
+        "sigma": null,
+        "params_total": 21730944,
+        "params_trunk": 9442944,
+        "params_vocab": 12288000,
+        "matrix_weights": 21725184,
+        "trunk_matrix_weights": 9437184,
+        "norm_params": 5760,
+        "active_total": 21730944,
+        "active_trunk": 9442944,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 6,
+          "mixer_and_ffn_barriers": 12,
+          "dense_serial_mixer_and_ffn_projection_depth": 24,
+          "full_attention_calls": 6,
+          "ordered_mixer_calls": 0,
+          "prefix_scan_dependencies_prefill": 0
+        },
+        "matrix_flops": {
+          "forward_full_window": 49329733632,
+          "train_full_window_proxy": 147989200896,
+          "prefill_last_only": 24188485632,
+          "decode_full_prefix": 52887552,
+          "output_forward_per_logit": 24576000,
+          "output_train_proxy_per_scored_token": 73728000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 0,
+          "forward_tanh_sigmoid_evaluations_per_window": 0,
+          "decode_elementary_arithmetic_full_ring_per_token": 0,
+          "decode_tanh_sigmoid_evaluations_per_token": 0
+        },
+        "cache_bytes": {
+          "kv": 3145728,
+          "window": 0,
+          "total_payload": 3145728
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 16,
+          "slots": 16384,
+          "params_grad_adam": 347695104,
+          "activation_tensor_book": 1185153024,
+          "logits_fp16_one": 1048576000,
+          "logits_fp16_saved_plus_gradient": 2097152000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 2712496128,
+          "sum_book_with_two_logits": 3761072128
+        },
+        "inference_weight_bytes_fp16": 43461888
+      },
+      "signed": {
+        "d": 384,
+        "k": 128,
+        "r": 128,
+        "head_dim": 64,
+        "query_heads": 6,
+        "kv_heads": 2,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1120
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1120
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1088
+          }
+        ],
+        "sigma": -1,
+        "params_total": 21730560,
+        "params_trunk": 9442560,
+        "params_vocab": 12288000,
+        "matrix_weights": 21725184,
+        "trunk_matrix_weights": 9437184,
+        "norm_params": 5376,
+        "active_total": 21730560,
+        "active_trunk": 9442560,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 6,
+          "mixer_and_ffn_barriers": 12,
+          "dense_serial_mixer_and_ffn_projection_depth": 24,
+          "full_attention_calls": 3,
+          "ordered_mixer_calls": 3,
+          "prefix_scan_dependencies_prefill": 6
+        },
+        "matrix_flops": {
+          "forward_full_window": 46911455232,
+          "train_full_window_proxy": 140734365696,
+          "prefill_last_only": 21770207232,
+          "decode_full_prefix": 48168960,
+          "output_forward_per_logit": 24576000,
+          "output_train_proxy_per_scored_token": 73728000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 7864320,
+          "forward_tanh_sigmoid_evaluations_per_window": 1179648,
+          "decode_elementary_arithmetic_full_ring_per_token": 7296,
+          "decode_tanh_sigmoid_evaluations_per_token": 1152
+        },
+        "cache_bytes": {
+          "kv": 1572864,
+          "window": 397824,
+          "total_payload": 1970688
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 16,
+          "slots": 16384,
+          "params_grad_adam": 347688960,
+          "activation_tensor_book": 1599209472,
+          "logits_fp16_one": 1048576000,
+          "logits_fp16_saved_plus_gradient": 2097152000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 3126546432,
+          "sum_book_with_two_logits": 4175122432
+        },
+        "inference_weight_bytes_fp16": 43461120
+      },
+      "symmetric": {
+        "d": 384,
+        "k": 128,
+        "r": 128,
+        "head_dim": 64,
+        "query_heads": 6,
+        "kv_heads": 2,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1120
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1120
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1024
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1088
+          }
+        ],
+        "sigma": 1,
+        "params_total": 21730560,
+        "params_trunk": 9442560,
+        "params_vocab": 12288000,
+        "matrix_weights": 21725184,
+        "trunk_matrix_weights": 9437184,
+        "norm_params": 5376,
+        "active_total": 21730560,
+        "active_trunk": 9442560,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 6,
+          "mixer_and_ffn_barriers": 12,
+          "dense_serial_mixer_and_ffn_projection_depth": 24,
+          "full_attention_calls": 3,
+          "ordered_mixer_calls": 3,
+          "prefix_scan_dependencies_prefill": 6
+        },
+        "matrix_flops": {
+          "forward_full_window": 46911455232,
+          "train_full_window_proxy": 140734365696,
+          "prefill_last_only": 21770207232,
+          "decode_full_prefix": 48168960,
+          "output_forward_per_logit": 24576000,
+          "output_train_proxy_per_scored_token": 73728000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 7864320,
+          "forward_tanh_sigmoid_evaluations_per_window": 1179648,
+          "decode_elementary_arithmetic_full_ring_per_token": 7296,
+          "decode_tanh_sigmoid_evaluations_per_token": 1152
+        },
+        "cache_bytes": {
+          "kv": 1572864,
+          "window": 397824,
+          "total_payload": 1970688
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 16,
+          "slots": 16384,
+          "params_grad_adam": 347688960,
+          "activation_tensor_book": 1599209472,
+          "logits_fp16_one": 1048576000,
+          "logits_fp16_saved_plus_gradient": 2097152000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 3126546432,
+          "sum_book_with_two_logits": 4175122432
+        },
+        "inference_weight_bytes_fp16": 43461120
+      },
+      "gqa7": {
+        "d": 384,
+        "k": 128,
+        "r": 128,
+        "head_dim": 64,
+        "query_heads": 6,
+        "kv_heads": 2,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 832
+          },
+          {
+            "kind": "gqa",
+            "ffn": 832
+          },
+          {
+            "kind": "gqa",
+            "ffn": 832
+          },
+          {
+            "kind": "gqa",
+            "ffn": 832
+          },
+          {
+            "kind": "gqa",
+            "ffn": 832
+          },
+          {
+            "kind": "gqa",
+            "ffn": 832
+          },
+          {
+            "kind": "gqa",
+            "ffn": 832
+          }
+        ],
+        "sigma": null,
+        "params_total": 21756416,
+        "params_trunk": 9468416,
+        "params_vocab": 12288000,
+        "matrix_weights": 21749760,
+        "trunk_matrix_weights": 9461760,
+        "norm_params": 6656,
+        "active_total": 21756416,
+        "active_trunk": 9468416,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 7,
+          "mixer_and_ffn_barriers": 14,
+          "dense_serial_mixer_and_ffn_projection_depth": 28,
+          "full_attention_calls": 7,
+          "ordered_mixer_calls": 0,
+          "prefix_scan_dependencies_prefill": 0
+        },
+        "matrix_flops": {
+          "forward_full_window": 50186158080,
+          "train_full_window_proxy": 150558474240,
+          "prefill_last_only": 25044910080,
+          "decode_full_prefix": 54509568,
+          "output_forward_per_logit": 24576000,
+          "output_train_proxy_per_scored_token": 73728000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 0,
+          "forward_tanh_sigmoid_evaluations_per_window": 0,
+          "decode_elementary_arithmetic_full_ring_per_token": 0,
+          "decode_tanh_sigmoid_evaluations_per_token": 0
+        },
+        "cache_bytes": {
+          "kv": 3670016,
+          "window": 0,
+          "total_payload": 3670016
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 16,
+          "slots": 16384,
+          "params_grad_adam": 348102656,
+          "activation_tensor_book": 1250557952,
+          "logits_fp16_one": 1048576000,
+          "logits_fp16_saved_plus_gradient": 2097152000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 2778308608,
+          "sum_book_with_two_logits": 3826884608
+        },
+        "inference_weight_bytes_fp16": 43512832
+      }
+    },
+    "30M": {
+      "base": {
+        "d": 576,
+        "k": 192,
+        "r": 192,
+        "head_dim": 64,
+        "query_heads": 9,
+        "kv_heads": 3,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          }
+        ],
+        "sigma": null,
+        "params_total": 50294592,
+        "params_trunk": 31862592,
+        "params_vocab": 18432000,
+        "matrix_weights": 50282496,
+        "trunk_matrix_weights": 31850496,
+        "norm_params": 12096,
+        "active_total": 50294592,
+        "active_trunk": 31862592,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 9,
+          "mixer_and_ffn_barriers": 18,
+          "dense_serial_mixer_and_ffn_projection_depth": 36,
+          "full_attention_calls": 9,
+          "ordered_mixer_calls": 0,
+          "prefix_scan_dependencies_prefill": 0
+        },
+        "matrix_flops": {
+          "forward_full_window": 113860804608,
+          "train_full_window_proxy": 341582413824,
+          "prefill_last_only": 76148932608,
+          "decode_full_prefix": 121798656,
+          "output_forward_per_logit": 36864000,
+          "output_train_proxy_per_scored_token": 110592000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 0,
+          "forward_tanh_sigmoid_evaluations_per_window": 0,
+          "decode_elementary_arithmetic_full_ring_per_token": 0,
+          "decode_tanh_sigmoid_evaluations_per_token": 0
+        },
+        "cache_bytes": {
+          "kv": 7077888,
+          "window": 0,
+          "total_payload": 7077888
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 8,
+          "slots": 8192,
+          "params_grad_adam": 804713472,
+          "activation_tensor_book": 1333297152,
+          "logits_fp16_one": 524288000,
+          "logits_fp16_saved_plus_gradient": 1048576000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 2793370624,
+          "sum_book_with_two_logits": 3317658624
+        },
+        "inference_weight_bytes_fp16": 100589184
+      },
+      "signed": {
+        "d": 576,
+        "k": 192,
+        "r": 192,
+        "head_dim": 64,
+        "query_heads": 9,
+        "kv_heads": 3,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          }
+        ],
+        "sigma": -1,
+        "params_total": 50294080,
+        "params_trunk": 31862080,
+        "params_vocab": 18432000,
+        "matrix_weights": 50282496,
+        "trunk_matrix_weights": 31850496,
+        "norm_params": 11584,
+        "active_total": 50294080,
+        "active_trunk": 31862080,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 9,
+          "mixer_and_ffn_barriers": 18,
+          "dense_serial_mixer_and_ffn_projection_depth": 36,
+          "full_attention_calls": 5,
+          "ordered_mixer_calls": 4,
+          "prefix_scan_dependencies_prefill": 8
+        },
+        "matrix_flops": {
+          "forward_full_window": 109024247808,
+          "train_full_window_proxy": 327072743424,
+          "prefill_last_only": 71312375808,
+          "decode_full_prefix": 112361472,
+          "output_forward_per_logit": 36864000,
+          "output_train_proxy_per_scored_token": 110592000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 15728640,
+          "forward_tanh_sigmoid_evaluations_per_window": 2359296,
+          "decode_elementary_arithmetic_full_ring_per_token": 14592,
+          "decode_tanh_sigmoid_evaluations_per_token": 2304
+        },
+        "cache_bytes": {
+          "kv": 3932160,
+          "window": 795648,
+          "total_payload": 4727808
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 8,
+          "slots": 8192,
+          "params_grad_adam": 804705280,
+          "activation_tensor_book": 1747353600,
+          "logits_fp16_one": 524288000,
+          "logits_fp16_saved_plus_gradient": 1048576000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 3207418880,
+          "sum_book_with_two_logits": 3731706880
+        },
+        "inference_weight_bytes_fp16": 100588160
+      },
+      "symmetric": {
+        "d": 576,
+        "k": 192,
+        "r": 192,
+        "head_dim": 64,
+        "query_heads": 9,
+        "kv_heads": 3,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          },
+          {
+            "kind": "ordered",
+            "ffn": 1664
+          },
+          {
+            "kind": "gqa",
+            "ffn": 1536
+          }
+        ],
+        "sigma": 1,
+        "params_total": 50294080,
+        "params_trunk": 31862080,
+        "params_vocab": 18432000,
+        "matrix_weights": 50282496,
+        "trunk_matrix_weights": 31850496,
+        "norm_params": 11584,
+        "active_total": 50294080,
+        "active_trunk": 31862080,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 9,
+          "mixer_and_ffn_barriers": 18,
+          "dense_serial_mixer_and_ffn_projection_depth": 36,
+          "full_attention_calls": 5,
+          "ordered_mixer_calls": 4,
+          "prefix_scan_dependencies_prefill": 8
+        },
+        "matrix_flops": {
+          "forward_full_window": 109024247808,
+          "train_full_window_proxy": 327072743424,
+          "prefill_last_only": 71312375808,
+          "decode_full_prefix": 112361472,
+          "output_forward_per_logit": 36864000,
+          "output_train_proxy_per_scored_token": 110592000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 15728640,
+          "forward_tanh_sigmoid_evaluations_per_window": 2359296,
+          "decode_elementary_arithmetic_full_ring_per_token": 14592,
+          "decode_tanh_sigmoid_evaluations_per_token": 2304
+        },
+        "cache_bytes": {
+          "kv": 3932160,
+          "window": 795648,
+          "total_payload": 4727808
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 8,
+          "slots": 8192,
+          "params_grad_adam": 804705280,
+          "activation_tensor_book": 1747353600,
+          "logits_fp16_one": 524288000,
+          "logits_fp16_saved_plus_gradient": 1048576000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 3207418880,
+          "sum_book_with_two_logits": 3731706880
+        },
+        "inference_weight_bytes_fp16": 100588160
+      }
+    },
+    "100M": {
+      "base": {
+        "d": 960,
+        "k": 320,
+        "r": 320,
+        "head_dim": 64,
+        "query_heads": 15,
+        "kv_heads": 5,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          }
+        ],
+        "sigma": null,
+        "params_total": 129045440,
+        "params_trunk": 98325440,
+        "params_vocab": 30720000,
+        "matrix_weights": 129024000,
+        "trunk_matrix_weights": 98304000,
+        "norm_params": 21440,
+        "active_total": 129045440,
+        "active_trunk": 98325440,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 10,
+          "mixer_and_ffn_barriers": 20,
+          "dense_serial_mixer_and_ffn_projection_depth": 40,
+          "full_attention_calls": 10,
+          "ordered_mixer_calls": 0,
+          "prefix_scan_dependencies_prefill": 0
+        },
+        "matrix_flops": {
+          "forward_full_window": 284393472000,
+          "train_full_window_proxy": 853180416000,
+          "prefill_last_only": 221540352000,
+          "decode_full_prefix": 297369600,
+          "output_forward_per_logit": 61440000,
+          "output_train_proxy_per_scored_token": 184320000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 0,
+          "forward_tanh_sigmoid_evaluations_per_window": 0,
+          "decode_elementary_arithmetic_full_ring_per_token": 0,
+          "decode_tanh_sigmoid_evaluations_per_token": 0
+        },
+        "cache_bytes": {
+          "kv": 13107200,
+          "window": 0,
+          "total_payload": 13107200
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 4,
+          "slots": 4096,
+          "params_grad_adam": 2064727040,
+          "activation_tensor_book": 1234534400,
+          "logits_fp16_one": 262144000,
+          "logits_fp16_saved_plus_gradient": 524288000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 3692477440,
+          "sum_book_with_two_logits": 3954621440
+        },
+        "inference_weight_bytes_fp16": 258090880
+      },
+      "signed": {
+        "d": 960,
+        "k": 320,
+        "r": 320,
+        "head_dim": 64,
+        "query_heads": 15,
+        "kv_heads": 5,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2784
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2784
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2784
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2752
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2752
+          }
+        ],
+        "sigma": -1,
+        "params_total": 129014080,
+        "params_trunk": 98294080,
+        "params_vocab": 30720000,
+        "matrix_weights": 128993280,
+        "trunk_matrix_weights": 98273280,
+        "norm_params": 20800,
+        "active_total": 129014080,
+        "active_trunk": 98294080,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 10,
+          "mixer_and_ffn_barriers": 20,
+          "dense_serial_mixer_and_ffn_projection_depth": 40,
+          "full_attention_calls": 5,
+          "ordered_mixer_calls": 5,
+          "prefix_scan_dependencies_prefill": 10
+        },
+        "matrix_flops": {
+          "forward_full_window": 274254397440,
+          "train_full_window_proxy": 822763192320,
+          "prefill_last_only": 211401277440,
+          "decode_full_prefix": 277647360,
+          "output_forward_per_logit": 61440000,
+          "output_train_proxy_per_scored_token": 184320000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 32768000,
+          "forward_tanh_sigmoid_evaluations_per_window": 4915200,
+          "decode_elementary_arithmetic_full_ring_per_token": 30400,
+          "decode_tanh_sigmoid_evaluations_per_token": 4800
+        },
+        "cache_bytes": {
+          "kv": 6553600,
+          "window": 1657600,
+          "total_payload": 8211200
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 4,
+          "slots": 4096,
+          "params_grad_adam": 2064225280,
+          "activation_tensor_book": 1665581056,
+          "logits_fp16_one": 262144000,
+          "logits_fp16_saved_plus_gradient": 524288000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 4123022336,
+          "sum_book_with_two_logits": 4385166336
+        },
+        "inference_weight_bytes_fp16": 258028160
+      },
+      "symmetric": {
+        "d": 960,
+        "k": 320,
+        "r": 320,
+        "head_dim": 64,
+        "query_heads": 15,
+        "kv_heads": 5,
+        "layers": [
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2784
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2784
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2784
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2752
+          },
+          {
+            "kind": "gqa",
+            "ffn": 2560
+          },
+          {
+            "kind": "ordered",
+            "ffn": 2752
+          }
+        ],
+        "sigma": 1,
+        "params_total": 129014080,
+        "params_trunk": 98294080,
+        "params_vocab": 30720000,
+        "matrix_weights": 128993280,
+        "trunk_matrix_weights": 98273280,
+        "norm_params": 20800,
+        "active_total": 129014080,
+        "active_trunk": 98294080,
+        "extra_executions_of_trunk_weight_per_token": 0,
+        "stages": {
+          "macroblocks": 10,
+          "mixer_and_ffn_barriers": 20,
+          "dense_serial_mixer_and_ffn_projection_depth": 40,
+          "full_attention_calls": 5,
+          "ordered_mixer_calls": 5,
+          "prefix_scan_dependencies_prefill": 10
+        },
+        "matrix_flops": {
+          "forward_full_window": 274254397440,
+          "train_full_window_proxy": 822763192320,
+          "prefill_last_only": 211401277440,
+          "decode_full_prefix": 277647360,
+          "output_forward_per_logit": 61440000,
+          "output_train_proxy_per_scored_token": 184320000
+        },
+        "ordered_operator_work": {
+          "forward_elementary_arithmetic_per_full_window_upper": 32768000,
+          "forward_tanh_sigmoid_evaluations_per_window": 4915200,
+          "decode_elementary_arithmetic_full_ring_per_token": 30400,
+          "decode_tanh_sigmoid_evaluations_per_token": 4800
+        },
+        "cache_bytes": {
+          "kv": 6553600,
+          "window": 1657600,
+          "total_payload": 8211200
+        },
+        "training_memory_inventory_bytes": {
+          "micro": 4,
+          "slots": 4096,
+          "params_grad_adam": 2064225280,
+          "activation_tensor_book": 1665581056,
+          "logits_fp16_one": 262144000,
+          "logits_fp16_saved_plus_gradient": 524288000,
+          "ce_chunk_fp32_one": 131072000,
+          "sum_book_with_one_logits": 4123022336,
+          "sum_book_with_two_logits": 4385166336
+        },
+        "inference_weight_bytes_fp16": 258028160
+      }
+    }
+  },
+  "comparison_example_10m": {
+    "step_targets": 32768,
+    "nominal_endpoint_steps": 13276,
+    "matched_matrix_work_base_steps_nearest": 12625,
+    "historical_v16_base_median_tok_s": 36904,
+    "historical_v16_gqa7_median_tok_s": 32280,
+    "historical_v16_short_profile_ratio": 0.9302516004168527,
+    "historical_v16_long_ratio": 0.8747019293301539,
+    "historical_base_source": "runs/gqa7/t4_train_v16_readback.json",
+    "historical_profile_source": "runs/gqa7/t4_profile_v15_readback.json"
+  },
+  "window_readout": "softsign(signed_or_symmetric_pair_sum / valid_count)"
+}

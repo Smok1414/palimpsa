@@ -1,0 +1,5 @@
+# Installed on a rented machine if the image lacks them (torch: keep the image's CUDA build if it is >= 2.4;
+# Kaggle ran torch 2.11 on Python 3.13).
+numpy
+tokenizers
+pytest

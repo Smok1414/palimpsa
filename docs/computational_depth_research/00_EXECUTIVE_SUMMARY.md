@@ -1,0 +1,11 @@
+# Computational depth at 10–100M non-embedding parameters
+
+Palimpsa has measured small gains in language modeling from specialized attention and from reallocating FFN capacity to a seventh decoder layer. The latter improved full macro NLL by 0.00738 nat/token at equal exposure and reduced actual median throughput by 12.5%. Neither experiment establishes a gain on general reasoning at equal time. The research question is which kinds of intermediate state justify another sequential computation under a fixed budget.
+
+1. **Separate storage, work and communication.** Stored weights, matrix weights executed per token, dependency depth, residual history and resident KV are independent quantities. Repeating a block saves unique weight and optimizer storage. Repeating full attention can increase both attention work and KV.
+2. **Treat recurrence as an inductive bias.** Weight sharing can favor reusable transitions under scarce data. It can also remove stage specialization, lower task accuracy, or spend rounds rediscovering evidence. An untied unroll at the same executed shape is a necessary control.
+3. **Ask where iteration changes information.** A loop can refine a query, update the memory that subsequent tokens will see, or rewrite a local answer state. These interventions have different causal graphs, cache semantics and failure modes.
+4. **Keep benchmark inference separate from architecture claims.** On small checkpoints, probability of a correct continuation, terminal answer production, and hidden-test execution can disagree strongly. Score all three on tasks with usable sensitivity.
+5. **Carry uncertainty into the design.** Studies around the target range support specific learning and memory tradeoffs. Inkling, Dreamer and Ouro motivate hypotheses at larger scales. The puzzle results of HRM/TRM test a different supervision and input regime.
+
+The package starts with [experiment evidence](01_PALIMPSA_LESSONS.md), separates [theoretical limitations](02_FUNDAMENTAL_LIMITATIONS.md) from [small-model measurements](09_SMALL_MODEL_EVIDENCE.md), and ends with [12 research questions](12_RESEARCH_OPPORTUNITIES.md) and a [handoff](14_ARCHITECT_HANDOFF.md). [Source register](13_SOURCES.md) · [Machine-readable catalog](mechanism_catalog.json).

@@ -1,0 +1,40 @@
+{
+  "date": "2026-11-30",
+  "scope": "Transient CPU projected-attention reference and metadata shape checks, not a full model implementation or gate pass.",
+  "device": "CPU",
+  "pytorch": "2.11.0+cu128",
+  "float_reference": {
+    "dtype": "float64",
+    "seed": 318,
+    "sequence_length": 6,
+    "segment_lengths": [3, 3],
+    "query_heads": 6,
+    "kv_heads": 2,
+    "head_dim": 4,
+    "bridge_rank": 3,
+    "general_absolute_tolerance": 1e-12,
+    "general_relative_tolerance": 1e-12,
+    "singleton_absolute_tolerance": 1e-14,
+    "checks_passed": [
+      "Zero bridge equals unsplit grouped attention",
+      "Correction at the first position of each segment is zero",
+      "A common shift in all values preserves the correction at fixed queries and keys",
+      "Future value perturbations preserve earlier read outputs",
+      "Perturbing the previous document preserves the next document's read outputs",
+      "Single-query offset reads over cropped causal KV equal the corresponding full masked outputs at every position",
+      "With the second bridge factor zero, the first factor's gradient is zero and the second factor's is nonzero on the fixture",
+      "PyTorch numerical gradcheck of both bridge matrices with nonzero factors"
+    ]
+  },
+  "shape_checks": {
+    "stages": ["10M", "30M", "100M"],
+    "verified_with_meta_parameters": ["Base", "SymA", "elementwise-gated Transformer", "Cascade shape assembly"],
+    "verified_by_integer_recomputation": ["training matrix FLOPs", "cached decode matrix FLOPs", "compact KV bytes", "reserve per-pair parameter balance"]
+  },
+  "pending": [
+    "Full model forward and optimizer implementation",
+    "Stateful cache append and checkpoint parity",
+    "GPU kernel support, peak memory and latency",
+    "Paired training and downstream capability evaluation"
+  ]
+}
